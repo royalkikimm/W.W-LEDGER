@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<title>အရောင်းလယ်ဂျာ</title>
+<style>
+:root{--pri:#0f766e;--pri2:#115e59;--bg:#f1f5f4;--card:#fff;--tx:#111827;--mut:#6b7280;--bd:#e2e8e6;--red:#dc2626;--grn:#16a34a;--amb:#d97706}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7;font-size:15px;padding-bottom:78px}
+#top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:6px 10px}
+.fsel{width:100%;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 12px;text-align:left;font:inherit;font-size:16px}
+.fsel small{opacity:.85;font-size:12px}
+#app{max-width:680px;margin:0 auto;padding:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+h3{margin:0 0 8px;font-size:18px}h4{margin:0 0 8px;font-size:16px;color:var(--pri2)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);margin-top:2px}
+textarea{resize:vertical;line-height:1.6}
+input[type=checkbox]{width:auto;margin-right:6px}
+.chk{display:flex;align-items:center;color:var(--tx);font-size:15px}
+.row{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.row.wrap{flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:#fff;color:var(--tx)}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.red{background:#fff;color:var(--red);border-color:#fecaca}
+.btn.sm{padding:4px 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font:inherit;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--pri);background:#ecfdf5;color:var(--pri2)}
+.chip.hot{background:#fff7ed;border-color:var(--amb);color:var(--amb)}.chip.no{background:#fef2f2;border-color:var(--red);color:var(--red)}
+.pv{background:#f8fafc;border-radius:10px;padding:8px;margin:6px 0;font-size:14px}
+.er{color:var(--red);font-size:13px}.warn{background:#fff7ed;color:var(--amb);padding:6px 10px;border-radius:8px;margin:6px 0}
+.nums{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.nums span{background:#e6f4f1;border-radius:6px;padding:0 6px;font-size:13px}
+.kv{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--bd)}.kv:last-child{border:0}
+.pos{color:var(--grn)}.neg{color:var(--red)}.mut{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 4px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.cell{border:1px solid var(--bd);border-radius:6px;text-align:center;font-size:11px;line-height:1.25;padding:2px 0;min-height:36px;background:#fff}
+.cell b{display:block;font-size:12px}.cell.has{background:#d1fae5}.cell.ov{background:#fecaca}.cell.hot{outline:2px solid var(--amb)}.cell.no{outline:2px solid var(--red)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs .btn{flex:1}.tabs .btn.on{background:var(--pri);color:#fff}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat div{background:#f8fafc;border-radius:10px;padding:6px 10px}.stat b{display:block;font-size:18px}
+#nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--bd);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;border:0;background:none;font:inherit;font-size:13px;padding:8px 0;color:var(--mut)}
+#nav button.on{color:var(--pri);font-weight:700;border-top:3px solid var(--pri)}
+#nav i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+#modal{display:none;position:fixed;inset:0;z-index:50}#modal.on{display:block}
+.mb{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.mc{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px;max-width:680px;margin:0 auto}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;z-index:60;display:none;max-width:90%}
+.list>div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.list>div>span{flex:1}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="app"></div>
+<div id="nav"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<input type="file" id="rf" accept=".json,application/json" style="display:none">
+<script id="nacl">!function(i){"use strict";var m=function(r,n){this.hi=0|r,this.lo=0|n},v=function(r){var n,e=new Float64Array(16);if(r)for(n=0;n<r.length;n++)e[n]=r[n];return e},a=function(){throw new Error("no PRNG")},o=new Uint8Array(16),e=new Uint8Array(32);e[0]=9;var c=v(),w=v([1]),g=v([56129,1]),y=v([30883,4953,19914,30187,55467,16705,2637,112,59544,30585,16505,36039,65139,11119,27886,20995]),l=v([61785,9906,39828,60374,45398,33411,5274,224,53552,61171,33010,6542,64743,22239,55772,9222]),t=v([54554,36645,11616,51542,42930,38181,51040,26924,56412,64982,57905,49316,21502,52590,14035,8553]),f=v([26200,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214]),s=v([41136,18958,6951,50414,58488,44335,6150,12099,55207,15867,153,11085,57099,20417,9344,11139]);function h(r,n){return r<<n|r>>>32-n}function b(r,n){var e=255&r[n+3];return(e=(e=e<<8|255&r[n+2])<<8|255&r[n+1])<<8|255&r[n+0]}function B(r,n){var e=r[n]<<24|r[n+1]<<16|r[n+2]<<8|r[n+3],t=r[n+4]<<24|r[n+5]<<16|r[n+6]<<8|r[n+7];return new m(e,t)}function p(r,n,e){var t;for(t=0;t<4;t++)r[n+t]=255&e,e>>>=8}function S(r,n,e){r[n]=e.hi>>24&255,r[n+1]=e.hi>>16&255,r[n+2]=e.hi>>8&255,r[n+3]=255&e.hi,r[n+4]=e.lo>>24&255,r[n+5]=e.lo>>16&255,r[n+6]=e.lo>>8&255,r[n+7]=255&e.lo}function u(r,n,e,t,o){var i,a=0;for(i=0;i<o;i++)a|=r[n+i]^e[t+i];return(1&a-1>>>8)-1}function A(r,n,e,t){return u(r,n,e,t,16)}function _(r,n,e,t){return u(r,n,e,t,32)}function U(r,n,e,t,o){var i,a,f,u=new Uint32Array(16),c=new Uint32Array(16),w=new Uint32Array(16),y=new Uint32Array(4);for(i=0;i<4;i++)c[5*i]=b(t,4*i),c[1+i]=b(e,4*i),c[6+i]=b(n,4*i),c[11+i]=b(e,16+4*i);for(i=0;i<16;i++)w[i]=c[i];for(i=0;i<20;i++){for(a=0;a<4;a++){for(f=0;f<4;f++)y[f]=c[(5*a+4*f)%16];for(y[1]^=h(y[0]+y[3]|0,7),y[2]^=h(y[1]+y[0]|0,9),y[3]^=h(y[2]+y[1]|0,13),y[0]^=h(y[3]+y[2]|0,18),f=0;f<4;f++)u[4*a+(a+f)%4]=y[f]}for(f=0;f<16;f++)c[f]=u[f]}if(o){for(i=0;i<16;i++)c[i]=c[i]+w[i]|0;for(i=0;i<4;i++)c[5*i]=c[5*i]-b(t,4*i)|0,c[6+i]=c[6+i]-b(n,4*i)|0;for(i=0;i<4;i++)p(r,4*i,c[5*i]),p(r,16+4*i,c[6+i])}else for(i=0;i<16;i++)p(r,4*i,c[i]+w[i]|0)}function E(r,n,e,t){U(r,n,e,t,!1)}function x(r,n,e,t){return U(r,n,e,t,!0),0}var d=new Uint8Array([101,120,112,97,110,100,32,51,50,45,98,121,116,101,32,107]);function K(r,n,e,t,o,i,a){var f,u,c=new Uint8Array(16),w=new Uint8Array(64);if(!o)return 0;for(u=0;u<16;u++)c[u]=0;for(u=0;u<8;u++)c[u]=i[u];for(;64<=o;){for(E(w,c,a,d),u=0;u<64;u++)r[n+u]=(e?e[t+u]:0)^w[u];for(f=1,u=8;u<16;u++)f=f+(255&c[u])|0,c[u]=255&f,f>>>=8;o-=64,n+=64,e&&(t+=64)}if(0<o)for(E(w,c,a,d),u=0;u<o;u++)r[n+u]=(e?e[t+u]:0)^w[u];return 0}function Y(r,n,e,t,o){return K(r,n,null,0,e,t,o)}function L(r,n,e,t,o){var i=new Uint8Array(32);return x(i,t,o,d),Y(r,n,e,t.subarray(16),i)}function T(r,n,e,t,o,i,a){var f=new Uint8Array(32);return x(f,i,a,d),K(r,n,e,t,o,i.subarray(16),f)}function k(r,n){var e,t=0;for(e=0;e<17;e++)t=t+(r[e]+n[e]|0)|0,r[e]=255&t,t>>>=8}var z=new Uint32Array([5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]);function R(r,n,e,t,o,i){var a,f,u,c,w=new Uint32Array(17),y=new Uint32Array(17),l=new Uint32Array(17),s=new Uint32Array(17),h=new Uint32Array(17);for(u=0;u<17;u++)y[u]=l[u]=0;for(u=0;u<16;u++)y[u]=i[u];for(y[3]&=15,y[4]&=252,y[7]&=15,y[8]&=252,y[11]&=15,y[12]&=252,y[15]&=15;0<o;){for(u=0;u<17;u++)s[u]=0;for(u=0;u<16&&u<o;++u)s[u]=e[t+u];for(s[u]=1,t+=u,o-=u,k(l,s),f=0;f<17;f++)for(u=w[f]=0;u<17;u++)w[f]=w[f]+l[u]*(u<=f?y[f-u]:320*y[f+17-u]|0)|0;for(f=0;f<17;f++)l[f]=w[f];for(u=c=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;for(c=c+l[16]|0,l[16]=3&c,c=5*(c>>>2)|0,u=0;u<16;u++)c=c+l[u]|0,l[u]=255&c,c>>>=8;c=c+l[16]|0,l[16]=c}for(u=0;u<17;u++)h[u]=l[u];for(k(l,z),a=0|-(l[16]>>>7),u=0;u<17;u++)l[u]^=a&(h[u]^l[u]);for(u=0;u<16;u++)s[u]=i[u+16];for(s[16]=0,k(l,s),u=0;u<16;u++)r[n+u]=l[u];return 0}function P(r,n,e,t,o,i){var a=new Uint8Array(16);return R(a,0,e,t,o,i),A(r,n,a,0)}function M(r,n,e,t,o){var i;if(e<32)return-1;for(T(r,0,n,0,e,t,o),R(r,16,r,32,e-32,r),i=0;i<16;i++)r[i]=0;return 0}function N(r,n,e,t,o){var i,a=new Uint8Array(32);if(e<32)return-1;if(L(a,0,32,t,o),0!==P(n,16,n,32,e-32,a))return-1;for(T(r,0,n,0,e,t,o),i=0;i<32;i++)r[i]=0;return 0}function O(r,n){var e;for(e=0;e<16;e++)r[e]=0|n[e]}function C(r){var n,e;for(e=0;e<16;e++)r[e]+=65536,n=Math.floor(r[e]/65536),r[(e+1)*(e<15?1:0)]+=n-1+37*(n-1)*(15===e?1:0),r[e]-=65536*n}function F(r,n,e){for(var t,o=~(e-1),i=0;i<16;i++)t=o&(r[i]^n[i]),r[i]^=t,n[i]^=t}function Z(r,n){var e,t,o,i=v(),a=v();for(e=0;e<16;e++)a[e]=n[e];for(C(a),C(a),C(a),t=0;t<2;t++){for(i[0]=a[0]-65517,e=1;e<15;e++)i[e]=a[e]-65535-(i[e-1]>>16&1),i[e-1]&=65535;i[15]=a[15]-32767-(i[14]>>16&1),o=i[15]>>16&1,i[14]&=65535,F(a,i,1-o)}for(e=0;e<16;e++)r[2*e]=255&a[e],r[2*e+1]=a[e]>>8}function G(r,n){var e=new Uint8Array(32),t=new Uint8Array(32);return Z(e,r),Z(t,n),_(e,0,t,0)}function q(r){var n=new Uint8Array(32);return Z(n,r),1&n[0]}function D(r,n){var e;for(e=0;e<16;e++)r[e]=n[2*e]+(n[2*e+1]<<8);r[15]&=32767}function I(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]+e[t]|0}function V(r,n,e){var t;for(t=0;t<16;t++)r[t]=n[t]-e[t]|0}function X(r,n,e){var t,o,i=new Float64Array(31);for(t=0;t<31;t++)i[t]=0;for(t=0;t<16;t++)for(o=0;o<16;o++)i[t+o]+=n[t]*e[o];for(t=0;t<15;t++)i[t]+=38*i[t+16];for(t=0;t<16;t++)r[t]=i[t];C(r),C(r)}function j(r,n){X(r,n,n)}function H(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=253;0<=e;e--)j(t,t),2!==e&&4!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function J(r,n){var e,t=v();for(e=0;e<16;e++)t[e]=n[e];for(e=250;0<=e;e--)j(t,t),1!==e&&X(t,t,n);for(e=0;e<16;e++)r[e]=t[e]}function Q(r,n,e){var t,o,i=new Uint8Array(32),a=new Float64Array(80),f=v(),u=v(),c=v(),w=v(),y=v(),l=v();for(o=0;o<31;o++)i[o]=n[o];for(i[31]=127&n[31]|64,i[0]&=248,D(a,e),o=0;o<16;o++)u[o]=a[o],w[o]=f[o]=c[o]=0;for(f[0]=w[0]=1,o=254;0<=o;--o)F(f,u,t=i[o>>>3]>>>(7&o)&1),F(c,w,t),I(y,f,c),V(f,f,c),I(c,u,w),V(u,u,w),j(w,y),j(l,f),X(f,c,f),X(c,u,y),I(y,f,c),V(f,f,c),j(u,f),V(c,w,l),X(f,c,g),I(f,f,w),X(c,c,f),X(f,w,l),X(w,u,a),j(u,y),F(f,u,t),F(c,w,t);for(o=0;o<16;o++)a[o+16]=f[o],a[o+32]=c[o],a[o+48]=u[o],a[o+64]=w[o];var s=a.subarray(32),h=a.subarray(16);return H(s,s),X(h,h,s),Z(r,h),0}function W(r,n){return Q(r,n,e)}function $(r,n){return a(n,32),W(r,n)}function rr(r,n,e){var t=new Uint8Array(32);return Q(t,e,n),x(r,o,t,d)}var nr=M,er=N;function tr(){var r,n,e,t=0,o=0,i=0,a=0,f=65535;for(e=0;e<arguments.length;e++)t+=(r=arguments[e].lo)&f,o+=r>>>16,i+=(n=arguments[e].hi)&f,a+=n>>>16;return new m((i+=(o+=t>>>16)>>>16)&f|(a+=i>>>16)<<16,t&f|o<<16)}function or(r,n){return new m(r.hi>>>n,r.lo>>>n|r.hi<<32-n)}function ir(){var r,n=0,e=0;for(r=0;r<arguments.length;r++)n^=arguments[r].lo,e^=arguments[r].hi;return new m(e,n)}function ar(r,n){var e,t,o=32-n;return n<32?(e=r.hi>>>n|r.lo<<o,t=r.lo>>>n|r.hi<<o):n<64&&(e=r.lo>>>n|r.hi<<o,t=r.hi>>>n|r.lo<<o),new m(e,t)}var fr=[new m(1116352408,3609767458),new m(1899447441,602891725),new m(3049323471,3964484399),new m(3921009573,2173295548),new m(961987163,4081628472),new m(1508970993,3053834265),new m(2453635748,2937671579),new m(2870763221,3664609560),new m(3624381080,2734883394),new m(310598401,1164996542),new m(607225278,1323610764),new m(1426881987,3590304994),new m(1925078388,4068182383),new m(2162078206,991336113),new m(2614888103,633803317),new m(3248222580,3479774868),new m(3835390401,2666613458),new m(4022224774,944711139),new m(264347078,2341262773),new m(604807628,2007800933),new m(770255983,1495990901),new m(1249150122,1856431235),new m(1555081692,3175218132),new m(1996064986,2198950837),new m(2554220882,3999719339),new m(2821834349,766784016),new m(2952996808,2566594879),new m(3210313671,3203337956),new m(3336571891,1034457026),new m(3584528711,2466948901),new m(113926993,3758326383),new m(338241895,168717936),new m(666307205,1188179964),new m(773529912,1546045734),new m(1294757372,1522805485),new m(1396182291,2643833823),new m(1695183700,2343527390),new m(1986661051,1014477480),new m(2177026350,1206759142),new m(2456956037,344077627),new m(2730485921,1290863460),new m(2820302411,3158454273),new m(3259730800,3505952657),new m(3345764771,106217008),new m(3516065817,3606008344),new m(3600352804,1432725776),new m(4094571909,1467031594),new m(275423344,851169720),new m(430227734,3100823752),new m(506948616,1363258195),new m(659060556,3750685593),new m(883997877,3785050280),new m(958139571,3318307427),new m(1322822218,3812723403),new m(1537002063,2003034995),new m(1747873779,3602036899),new m(1955562222,1575990012),new m(2024104815,1125592928),new m(2227730452,2716904306),new m(2361852424,442776044),new m(2428436474,593698344),new m(2756734187,3733110249),new m(3204031479,2999351573),new m(3329325298,3815920427),new m(3391569614,3928383900),new m(3515267271,566280711),new m(3940187606,3454069534),new m(4118630271,4000239992),new m(116418474,1914138554),new m(174292421,2731055270),new m(289380356,3203993006),new m(460393269,320620315),new m(685471733,587496836),new m(852142971,1086792851),new m(1017036298,365543100),new m(1126000580,2618297676),new m(1288033470,3409855158),new m(1501505948,4234509866),new m(1607167915,987167468),new m(1816402316,1246189591)];function ur(r,n,e){var t,o,i,a=[],f=[],u=[],c=[];for(o=0;o<8;o++)a[o]=u[o]=B(r,8*o);for(var w,y,l,s,h,v,g,b,p,A,_,U,E,x,d=0;128<=e;){for(o=0;o<16;o++)c[o]=B(n,8*o+d);for(o=0;o<80;o++){for(i=0;i<8;i++)f[i]=u[i];for(t=tr(u[7],ir(ar(x=u[4],14),ar(x,18),ar(x,41)),(p=u[4],A=u[5],_=u[6],0,U=p.hi&A.hi^~p.hi&_.hi,E=p.lo&A.lo^~p.lo&_.lo,new m(U,E)),fr[o],c[o%16]),f[7]=tr(t,ir(ar(b=u[0],28),ar(b,34),ar(b,39)),(l=u[0],s=u[1],h=u[2],0,v=l.hi&s.hi^l.hi&h.hi^s.hi&h.hi,g=l.lo&s.lo^l.lo&h.lo^s.lo&h.lo,new m(v,g))),f[3]=tr(f[3],t),i=0;i<8;i++)u[(i+1)%8]=f[i];if(o%16==15)for(i=0;i<16;i++)c[i]=tr(c[i],c[(i+9)%16],ir(ar(y=c[(i+1)%16],1),ar(y,8),or(y,7)),ir(ar(w=c[(i+14)%16],19),ar(w,61),or(w,6)))}for(o=0;o<8;o++)u[o]=tr(u[o],a[o]),a[o]=u[o];d+=128,e-=128}for(o=0;o<8;o++)S(r,8*o,a[o]);return e}var cr=new Uint8Array([106,9,230,103,243,188,201,8,187,103,174,133,132,202,167,59,60,110,243,114,254,148,248,43,165,79,245,58,95,29,54,241,81,14,82,127,173,230,130,209,155,5,104,140,43,62,108,31,31,131,217,171,251,65,189,107,91,224,205,25,19,126,33,121]);function wr(r,n,e){var t,o=new Uint8Array(64),i=new Uint8Array(256),a=e;for(t=0;t<64;t++)o[t]=cr[t];for(ur(o,n,e),e%=128,t=0;t<256;t++)i[t]=0;for(t=0;t<e;t++)i[t]=n[a-e+t];for(i[e]=128,i[(e=256-128*(e<112?1:0))-9]=0,S(i,e-8,new m(a/536870912|0,a<<3)),ur(o,i,e),t=0;t<64;t++)r[t]=o[t];return 0}function yr(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v(),c=v(),w=v();V(e,r[1],r[0]),V(w,n[1],n[0]),X(e,e,w),I(t,r[0],r[1]),I(w,n[0],n[1]),X(t,t,w),X(o,r[3],n[3]),X(o,o,l),X(i,r[2],n[2]),I(i,i,i),V(a,t,e),V(f,i,o),I(u,i,o),I(c,t,e),X(r[0],a,f),X(r[1],c,u),X(r[2],u,f),X(r[3],a,c)}function lr(r,n,e){var t;for(t=0;t<4;t++)F(r[t],n[t],e)}function sr(r,n){var e=v(),t=v(),o=v();H(o,n[2]),X(e,n[0],o),X(t,n[1],o),Z(r,t),r[31]^=q(e)<<7}function hr(r,n,e){var t,o;for(O(r[0],c),O(r[1],w),O(r[2],w),O(r[3],c),o=255;0<=o;--o)lr(r,n,t=e[o/8|0]>>(7&o)&1),yr(n,r),yr(r,r),lr(r,n,t)}function vr(r,n){var e=[v(),v(),v(),v()];O(e[0],t),O(e[1],f),O(e[2],w),X(e[3],t,f),hr(r,e,n)}function gr(r,n,e){var t,o=new Uint8Array(64),i=[v(),v(),v(),v()];for(e||a(n,32),wr(o,n,32),o[0]&=248,o[31]&=127,o[31]|=64,vr(i,o),sr(r,i),t=0;t<32;t++)n[t+32]=r[t];return 0}var br=new Float64Array([237,211,245,92,26,99,18,88,214,156,247,162,222,249,222,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16]);function pr(r,n){var e,t,o,i;for(t=63;32<=t;--t){for(e=0,o=t-32,i=t-12;o<i;++o)n[o]+=e-16*n[t]*br[o-(t-32)],e=Math.floor((n[o]+128)/256),n[o]-=256*e;n[o]+=e,n[t]=0}for(o=e=0;o<32;o++)n[o]+=e-(n[31]>>4)*br[o],e=n[o]>>8,n[o]&=255;for(o=0;o<32;o++)n[o]-=e*br[o];for(t=0;t<32;t++)n[t+1]+=n[t]>>8,r[t]=255&n[t]}function Ar(r){var n,e=new Float64Array(64);for(n=0;n<64;n++)e[n]=r[n];for(n=0;n<64;n++)r[n]=0;pr(r,e)}function _r(r,n,e,t){var o,i,a=new Uint8Array(64),f=new Uint8Array(64),u=new Uint8Array(64),c=new Float64Array(64),w=[v(),v(),v(),v()];wr(a,t,32),a[0]&=248,a[31]&=127,a[31]|=64;var y=e+64;for(o=0;o<e;o++)r[64+o]=n[o];for(o=0;o<32;o++)r[32+o]=a[32+o];for(wr(u,r.subarray(32),e+32),Ar(u),vr(w,u),sr(r,w),o=32;o<64;o++)r[o]=t[o];for(wr(f,r,e+64),Ar(f),o=0;o<64;o++)c[o]=0;for(o=0;o<32;o++)c[o]=u[o];for(o=0;o<32;o++)for(i=0;i<32;i++)c[o+i]+=f[o]*a[i];return pr(r.subarray(32),c),y}function Ur(r,n,e,t){var o,i=new Uint8Array(32),a=new Uint8Array(64),f=[v(),v(),v(),v()],u=[v(),v(),v(),v()];if(e<64)return-1;if(function(r,n){var e=v(),t=v(),o=v(),i=v(),a=v(),f=v(),u=v();if(O(r[2],w),D(r[1],n),j(o,r[1]),X(i,o,y),V(o,o,r[2]),I(i,r[2],i),j(a,i),j(f,a),X(u,f,a),X(e,u,o),X(e,e,i),J(e,e),X(e,e,o),X(e,e,i),X(e,e,i),X(r[0],e,i),j(t,r[0]),X(t,t,i),G(t,o)&&X(r[0],r[0],s),j(t,r[0]),X(t,t,i),G(t,o))return 1;q(r[0])===n[31]>>7&&V(r[0],c,r[0]),X(r[3],r[0],r[1])}(u,t))return-1;for(o=0;o<e;o++)r[o]=n[o];for(o=0;o<32;o++)r[o+32]=t[o];if(wr(a,r,e),Ar(a),hr(f,u,a),vr(u,n.subarray(32)),yr(f,u),sr(i,f),e-=64,_(n,0,i,0)){for(o=0;o<e;o++)r[o]=0;return-1}for(o=0;o<e;o++)r[o]=n[o+64];return e}function Er(r,n){if(32!==r.length)throw new Error("bad key size");if(24!==n.length)throw new Error("bad nonce size")}function xr(){for(var r=0;r<arguments.length;r++)if(!(arguments[r]instanceof Uint8Array))throw new TypeError("unexpected type, use Uint8Array")}function dr(r){for(var n=0;n<r.length;n++)r[n]=0}i.lowlevel={crypto_core_hsalsa20:x,crypto_stream_xor:T,crypto_stream:L,crypto_stream_salsa20_xor:K,crypto_stream_salsa20:Y,crypto_onetimeauth:R,crypto_onetimeauth_verify:P,crypto_verify_16:A,crypto_verify_32:_,crypto_secretbox:M,crypto_secretbox_open:N,crypto_scalarmult:Q,crypto_scalarmult_base:W,crypto_box_beforenm:rr,crypto_box_afternm:nr,crypto_box:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),nr(r,n,e,t,a)},crypto_box_open:function(r,n,e,t,o,i){var a=new Uint8Array(32);return rr(a,o,i),er(r,n,e,t,a)},crypto_box_keypair:$,crypto_hash:wr,crypto_sign:_r,crypto_sign_keypair:gr,crypto_sign_open:Ur,crypto_secretbox_KEYBYTES:32,crypto_secretbox_NONCEBYTES:24,crypto_secretbox_ZEROBYTES:32,crypto_secretbox_BOXZEROBYTES:16,crypto_scalarmult_BYTES:32,crypto_scalarmult_SCALARBYTES:32,crypto_box_PUBLICKEYBYTES:32,crypto_box_SECRETKEYBYTES:32,crypto_box_BEFORENMBYTES:32,crypto_box_NONCEBYTES:24,crypto_box_ZEROBYTES:32,crypto_box_BOXZEROBYTES:16,crypto_sign_BYTES:64,crypto_sign_PUBLICKEYBYTES:32,crypto_sign_SECRETKEYBYTES:64,crypto_sign_SEEDBYTES:32,crypto_hash_BYTES:64,gf:v,D:y,L:br,pack25519:Z,unpack25519:D,M:X,A:I,S:j,Z:V,pow2523:J,add:yr,set25519:O,modL:pr,scalarmult:hr,scalarbase:vr},i.randomBytes=function(r){var n=new Uint8Array(r);return a(n,r),n},i.secretbox=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(32+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+32]=r[i];return M(o,t,t.length,n,e),o.subarray(16)},i.secretbox.open=function(r,n,e){xr(r,n,e),Er(e,n);for(var t=new Uint8Array(16+r.length),o=new Uint8Array(t.length),i=0;i<r.length;i++)t[i+16]=r[i];return t.length<32||0!==N(o,t,t.length,n,e)?null:o.subarray(32)},i.secretbox.keyLength=32,i.secretbox.nonceLength=24,i.secretbox.overheadLength=16,i.scalarMult=function(r,n){if(xr(r,n),32!==r.length)throw new Error("bad n size");if(32!==n.length)throw new Error("bad p size");var e=new Uint8Array(32);return Q(e,r,n),e},i.scalarMult.base=function(r){if(xr(r),32!==r.length)throw new Error("bad n size");var n=new Uint8Array(32);return W(n,r),n},i.scalarMult.scalarLength=32,i.scalarMult.groupElementLength=32,i.box=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox(r,n,o)},i.box.before=function(r,n){xr(r,n),function(r,n){if(32!==r.length)throw new Error("bad public key size");if(32!==n.length)throw new Error("bad secret key size")}(r,n);var e=new Uint8Array(32);return rr(e,r,n),e},i.box.after=i.secretbox,i.box.open=function(r,n,e,t){var o=i.box.before(e,t);return i.secretbox.open(r,n,o)},i.box.open.after=i.secretbox.open,i.box.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(32);return $(r,n),{publicKey:r,secretKey:n}},i.box.keyPair.fromSecretKey=function(r){if(xr(r),32!==r.length)throw new Error("bad secret key size");var n=new Uint8Array(32);return W(n,r),{publicKey:n,secretKey:new Uint8Array(r)}},i.box.publicKeyLength=32,i.box.secretKeyLength=32,i.box.sharedKeyLength=32,i.box.nonceLength=24,i.box.overheadLength=i.secretbox.overheadLength,i.sign=function(r,n){if(xr(r,n),64!==n.length)throw new Error("bad secret key size");var e=new Uint8Array(64+r.length);return _r(e,r,r.length,n),e},i.sign.open=function(r,n){if(xr(r,n),32!==n.length)throw new Error("bad public key size");var e=new Uint8Array(r.length),t=Ur(e,r,r.length,n);if(t<0)return null;for(var o=new Uint8Array(t),i=0;i<o.length;i++)o[i]=e[i];return o},i.sign.detached=function(r,n){for(var e=i.sign(r,n),t=new Uint8Array(64),o=0;o<t.length;o++)t[o]=e[o];return t},i.sign.detached.verify=function(r,n,e){if(xr(r,n,e),64!==n.length)throw new Error("bad signature size");if(32!==e.length)throw new Error("bad public key size");var t,o=new Uint8Array(64+r.length),i=new Uint8Array(64+r.length);for(t=0;t<64;t++)o[t]=n[t];for(t=0;t<r.length;t++)o[t+64]=r[t];return 0<=Ur(i,o,o.length,e)},i.sign.keyPair=function(){var r=new Uint8Array(32),n=new Uint8Array(64);return gr(r,n),{publicKey:r,secretKey:n}},i.sign.keyPair.fromSecretKey=function(r){if(xr(r),64!==r.length)throw new Error("bad secret key size");for(var n=new Uint8Array(32),e=0;e<n.length;e++)n[e]=r[32+e];return{publicKey:n,secretKey:new Uint8Array(r)}},i.sign.keyPair.fromSeed=function(r){if(xr(r),32!==r.length)throw new Error("bad seed size");for(var n=new Uint8Array(32),e=new Uint8Array(64),t=0;t<32;t++)e[t]=r[t];return gr(n,e,!0),{publicKey:n,secretKey:e}},i.sign.publicKeyLength=32,i.sign.secretKeyLength=64,i.sign.seedLength=32,i.sign.signatureLength=64,i.hash=function(r){xr(r);var n=new Uint8Array(64);return wr(n,r,r.length),n},i.hash.hashLength=64,i.verify=function(r,n){return xr(r,n),0!==r.length&&0!==n.length&&(r.length===n.length&&0===u(r,0,n,0,r.length))},i.setPRNG=function(r){a=r},function(){var o="undefined"!=typeof self?self.crypto||self.msCrypto:null;if(o&&o.getRandomValues){i.setPRNG(function(r,n){var e,t=new Uint8Array(n);for(e=0;e<n;e+=65536)o.getRandomValues(t.subarray(e,e+Math.min(n-e,65536)));for(e=0;e<n;e++)r[e]=t[e];dr(t)})}else"undefined"!=typeof require&&(o=require("crypto"))&&o.randomBytes&&i.setPRNG(function(r,n){var e,t=o.randomBytes(n);for(e=0;e<n;e++)r[e]=t[e];dr(t)})}()}("undefined"!=typeof module&&module.exports?module.exports:self.nacl=self.nacl||{});</script>
+<script>
+'use strict';
+const KEY='sales_ledger_v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BD='၀၁၂၃၄၅၆၇၈၉';
+const nb=s=>String(s).replace(/[၀-၉]/g,c=>BD.indexOf(c));
+const fmt=n=>Math.round(+n||0).toLocaleString('en-US');
+const p2=n=>String(n).padStart(2,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtD=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const todayStr=()=>fmtD(new Date());
+const parseD=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hhmm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const GAMES=['2D','3D','6D'];
+const nd=g=>g==='3D'?3:2;
+const short=a=>a>=1e6?(a/1e6).toFixed(1).replace('.0','')+'M':a>=1000?(a/1000).toFixed(1).replace('.0','')+'k':String(a);
+
+/* ---------- license (device-locked activation code) ---------- */
+const LIC_PUB=/*PUB*/'XDLw5HRvWJmtEgZwxqQOeTLHrdG0d0sbzmGPFA03M8g='/*PUB*/;
+const DK='ledger_dev',LK='ledger_lic';let LIC=null;
+const b64u={dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}};
+function devId(){
+  let d=null;try{d=localStorage.getItem(DK)}catch(e){}
+  if(!d||!/^[A-Z2-9]{12}$/.test(d)){
+    const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(12);crypto.getRandomValues(r);
+    d=[...r].map(x=>a[x%32]).join('');try{localStorage.setItem(DK,d)}catch(e){}}
+  return d;
+}
+const fmtDev=d=>d.replace(/(.{4})(?=.)/g,'$1-');
+function licCheck(code){
+  try{
+    code=String(code||'').replace(/\s+/g,'');
+    const p=code.split('.');if(p.length!==3||p[0]!=='LDG1')return {ok:false,err:'ကုဒ်ပုံစံ မမှန်ပါ'};
+    const msg=b64u.dec(p[1]),sig=b64u.dec(p[2]);
+    if(!nacl.sign.detached.verify(msg,sig,Uint8Array.from(atob(LIC_PUB),c=>c.charCodeAt(0))))return {ok:false,err:'ကုဒ်မမှန်ပါ'};
+    const a=new TextDecoder().decode(msg).split('|'),name=a[0],dev=a[1],exp=a[2]||'0';
+    if(dev!==devId())return {ok:false,err:'ဤကုဒ်သည် ဤစက်အတွက် မဟုတ်ပါ'};
+    if(exp!=='0'&&todayStr().replace(/-/g,'')>exp)return {ok:false,err:'ကုဒ်သက်တမ်း ကုန်သွားပြီ ('+exp+')'};
+    return {ok:true,name,exp};
+  }catch(e){return {ok:false,err:'ကုဒ်မမှန်ပါ'}}
+}
+function showLock(msg){
+  $('#top').innerHTML='<div class="fsel"><b>အရောင်းလယ်ဂျာ</b></div>';$('#nav').innerHTML='';
+  $('#app').innerHTML='<div class="card"><h3>အကောင့်ဖွင့်ရန်</h3><div class="mut">ဤစက်၏ Device ID ကို ဒိုင်/Agent ထံ ပို့ပြီး Activation ကုဒ် တောင်းပါ။ ကုဒ်တစ်ခုသည် စက်တစ်လုံးတွင်သာ သုံးနိုင်သည်။</div>'+
+    '<div class="pv" style="text-align:center;font-size:24px;letter-spacing:1px;margin:10px 0"><b>'+fmtDev(devId())+'</b></div>'+
+    '<div class="row"><button class="btn" data-a="lockCopy" style="flex:1">ID ကူးယူ</button><button class="btn" data-a="lockViber" style="flex:1">Viber ပို့</button></div>'+
+    '<label>Activation ကုဒ်<textarea id="lcode" rows="4" placeholder="LDG1...."></textarea></label><div id="lmsg" class="er">'+esc(msg||'')+'</div>'+
+    '<div class="row"><button class="btn pri" data-a="lockGo" style="flex:1">ဖွင့်မည်</button></div></div>';
+}
+function licCard(){
+  return '<div class="card"><h4>အကောင့်</h4><div class="kv"><span>အမည်</span><b>'+esc(LIC&&LIC.name)+'</b></div><div class="kv"><span>Device ID</span><b>'+fmtDev(devId())+'</b></div><div class="kv"><span>သက်တမ်း</span><b>'+(LIC&&LIC.exp&&LIC.exp!=='0'?LIC.exp.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):'အကန့်အသတ်မရှိ')+'</b></div></div>';
+}
+function boot(){
+  let code=null;try{code=localStorage.getItem(LK)}catch(e){}
+  const r=licCheck(code);
+  if(r.ok){LIC=r;render();return}
+  showLock(code?r.err:'');
+}
+
+/* ---------- state ---------- */
+let S;
+function defaults(){
+  const f={id:uid(),date:todayStr(),game:'2D',slot:'12:01 PM',label:'2D 12:01 PM',limit:0,closed:{},result:'',locked:false};
+  const p={id:uid(),name:'ဧည့်သည်',phone:'',comm:0,pay:{}};
+  return {v:2,seq:0,
+    set:{pay:{'2D':80,'3D':550,'6D':95,tote:10},limit:{'2D':50000,'3D':10000,'6D':50000},autoSlip:true,toteAuto:true,
+      slip:{title:'အရောင်းစလစ်',shop:'',head:'',footer:'ကံကောင်းပါစေ',file:true,date:true,time:true,player:true,no:true,total:true,cols:2,size:20,bg:'#ffffff',fg:'#111111'}},
+    players:[p],dealers:[],groups:{'မော်ဒန်':[]},files:[f],bets:[],covers:[],cur:{fid:f.id}};
+}
+function load(){
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  normalize();
+}
+function normalize(){
+  if(!S||!S.v||!S.files||!S.bets)S=defaults();
+  const d=defaults();
+  if(S.v<2){S.v=2;S.set=S.set||{};S.set.pay=S.set.pay||{};S.set.limit=S.set.limit||{};
+    if(S.set.pay['6D']===100000)S.set.pay['6D']=95;
+    if(S.set.pay['3D']===500)S.set.pay['3D']=550;
+    if(S.set.limit['6D']===1000)S.set.limit['6D']=S.set.limit['2D']||50000}
+  S.set=Object.assign({},d.set,S.set);S.set.slip=Object.assign({},d.set.slip,S.set.slip);
+  S.set.pay=Object.assign({},d.set.pay,S.set.pay);S.set.limit=Object.assign({},d.set.limit,S.set.limit);
+  S.groups=S.groups||{};S.covers=S.covers||[];S.dealers=S.dealers||[];
+  if(!S.files.length)S.files.push(d.files[0]);
+  if(!S.players.length)S.players.push(d.players[0]);
+  if(!S.files.find(f=>f.id===S.cur.fid))S.cur.fid=S.files[0].id;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('သိမ်းမရပါ - နေရာပြည့်နေနိုင်သည်')}}
+const curFile=()=>S.files.find(f=>f.id===S.cur.fid)||S.files[0];
+const byId=(a,id)=>a.find(x=>x.id===id);
+const rateOf=(o,g)=>Number(o&&o.pay&&o.pay[g])||S.set.pay[g];
+const toteRate=o=>Number(o&&o.pay&&o.pay.tote)||S.set.pay.tote;
+const sortd=s=>String(s).split('').sort().join('');
+const limitOf=f=>f.limit>0?f.limit:S.set.limit[f.game];
+function totalsOf(fid){const m={};S.bets.forEach(b=>{if(b.fid===fid&&b.k!=='t')m[b.num]=(m[b.num]||0)+b.amt});return m}
+function coverTot(fid){const m={};S.covers.forEach(c=>{if(c.fid===fid)m[c.num]=(m[c.num]||0)+c.amt});return m}
+function overflowList(f){const t=totalsOf(f.id),c=coverTot(f.id),l=limitOf(f);
+  return Object.keys(t).sort().map(k=>({num:k,amt:t[k]-l-(c[k]||0)})).filter(x=>x.amt>0)}
+function setPath(path,v){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
+
+/* ---------- number groups & parser ---------- */
+const ALL=n=>{const m=Math.pow(10,n);const a=[];for(let i=0;i<m;i++)a.push(String(i).padStart(n,'0'));return a};
+const DIG='0123456789'.split('');
+const prod=(ds,n)=>{let r=[''];for(let i=0;i<n;i++){const t=[];r.forEach(x=>ds.forEach(d=>t.push(x+d)));r=t}return r};
+function perms(str,k){const res=new Set(),a=str.split('');
+  (function rec(cur,used){if(cur.length===k){res.add(cur);return}
+    for(let i=0;i<a.length;i++){if(!used[i]){used[i]=1;rec(cur+a[i],used);used[i]=0}}})('',[]);
+  return [...res]}
+const BUILTIN={
+  'ပါဝါ':n=>n===2?ALL(2).filter(x=>Math.abs(x[0]-x[1])===5):[],
+  'နက္ခတ်':n=>n===2?['07','18','24','35','42','53','69','70','81','96']:[],
+  'ညီကို':n=>n===2?['01','12','23','34','45','56','67','78','89','90']:[],
+  'ကိုညီ':n=>n===2?['10','21','32','43','54','65','76','87','98','09']:[],
+  'အပူး':n=>DIG.map(d=>d.repeat(n)),
+  'ထွိုင်':n=>n===3?DIG.map(d=>d.repeat(3)):[],
+  'ရာပြည့်':n=>n===3?DIG.map(d=>d+'00'):[],
+  'စုံစုံ':n=>n===2?ALL(2).filter(x=>x[0]%2===0&&x[1]%2===0):[],
+  'မမ':n=>n===2?ALL(2).filter(x=>x[0]%2===1&&x[1]%2===1):[],
+  'စုံမ':n=>n===2?ALL(2).filter(x=>x[0]%2===0&&x[1]%2===1):[],
+  'မစုံ':n=>n===2?ALL(2).filter(x=>x[0]%2===1&&x[1]%2===0):[]
+};
+const KW={head:['ထိပ်'],tail:['နောက်'],rev:['ပတ်','ပတ်သီး','r'],perm:['အခွေ'],permD:['အခွေပူး'],ev:['စုံကပ်'],od:['မကပ်'],kap:['ကပ်'],tote:['တွတ်'],hs:['ထိပ်စီးရီး'],ts:['နောက်စီးရီး'],ms:['အလယ်စီးရီး']};
+const KWN={head:'ထိပ်',tail:'နောက်',perm:'အခွေ',permD:'အခွေပူး',ev:'စုံကပ်',od:'မကပ်',kap:'ကပ်',hs:'ထိပ်စီးရီး',ts:'နောက်စီးရီး',ms:'အလယ်စီးရီး'};
+function kwType(t){for(const k in KW)if(KW[k].indexOf(t)>=0)return k;return null}
+function groupGet(t,n){const c=S.groups[t];if(c)return c.filter(x=>x.length===n);if(BUILTIN[t])return BUILTIN[t](n);return null}
+
+function expand(tokens,f){
+  const n=nd(f.game),set=new Set(),err=[];
+  let mode=null,dig='',toks=[],kapA=null,rev=false,tote=false,pend=[];
+  const reset=()=>{mode=null;dig='';toks=[];kapA=null};
+  const flush=()=>{
+    if(!mode)return;
+    const ds=[...new Set(dig.split('').filter(Boolean))];
+    if(mode==='kap'){
+      if(kapA==null||!ds.length)err.push('ကပ် - နှစ်ဖက်စလုံး ဂဏန်းထည့်ပါ (ဥပမာ 1234ကပ် 567)');
+      else[...new Set(kapA.split(''))].forEach(a=>ds.forEach(b=>set.add(a+b)));
+    }else if(mode==='ms'){
+      let A=null,B=null;
+      if(kapA!=null&&ds.length){A=[...new Set(kapA.split(''))];B=ds}
+      else if(kapA==null&&toks.length===1&&toks[0].length===2){A=[toks[0][0]];B=[toks[0][1]]}
+      if(!A)err.push('အလယ်စီးရီး - ဥပမာ 1 အလယ်စီးရီး 1');
+      else A.forEach(a=>B.forEach(b=>DIG.forEach(m=>set.add(a+m+b))));
+    }else if(mode==='hs'||mode==='ts'){
+      if(!toks.length)err.push(KWN[mode]+' နောက်တွင် ဂဏန်းထည့်ပါ');
+      toks.forEach(tk=>{
+        if(tk.length!==n-1)err.push(KWN[mode]+' - ဂဏန်း '+(n-1)+' လုံး ထည့်ပါ ("'+tk+'")');
+        else DIG.forEach(d=>set.add(mode==='hs'?d+tk:tk+d));
+      });
+    }else if(!ds.length)err.push(KWN[mode]+' နောက်တွင် ဂဏန်းထည့်ပါ');
+    else if(mode==='head')prod(DIG,n-1).forEach(r=>ds.forEach(d=>set.add(d+r)));
+    else if(mode==='tail')prod(DIG,n-1).forEach(r=>ds.forEach(d=>set.add(r+d)));
+    else if(mode==='perm'){
+      if(n===2){if(ds.length<2)err.push('အခွေအတွက် ဂဏန်း ၂ လုံးအနည်းဆုံးလို');else perms(ds.join(''),2).forEach(x=>set.add(x))}
+      else{if(dig.length<n)err.push('အခွေအတွက် ဂဏန်း '+n+' လုံးအနည်းဆုံးလို');else perms(dig,n).forEach(x=>set.add(x))}}
+    else if(mode==='permD')prod(ds,n).forEach(x=>set.add(x));
+    else if(mode==='ev'||mode==='od'){const pool=DIG.filter(d=>d%2===(mode==='ev'?0:1));
+      ds.forEach(d=>pool.forEach(e=>{set.add(d+e);set.add(e+d)}))}
+    reset();
+  };
+  const commitPend=()=>{pend.forEach(t=>{if(t.length===n)set.add(t);else err.push('"'+t+'" သည် ဂဏန်း '+n+' လုံးဖြစ်ရမည်')});pend=[]};
+  const MODES=['head','tail','perm','permD','ev','od','hs','ts'];
+  for(let i=0;i<tokens.length;i++){
+    const t=tokens[i],k=kwType(t.toLowerCase()),g=groupGet(t,n);
+    if(k||g){
+      flush();
+      const nxt=tokens[i+1],nxtNum=!!(nxt&&/^\d+$/.test(nxt));
+      if(k==='kap'||k==='ms'){
+        if(k==='kap'&&n===3){err.push('ကပ် သည် 2D/6D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
+        if(k==='ms'&&n!==3){err.push('အလယ်စီးရီး သည် 3D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
+        if(pend.length){
+          const p=pend.pop();commitPend();
+          if(nxtNum){mode=k;kapA=p;dig='';toks=[]}
+          else if(k==='ms'&&p.length===2){mode='ms';kapA=null;dig=p;toks=[p];flush()}
+          else err.push(t+' နောက်တွင် ဂဏန်းထည့်ပါ');
+        }else if(k==='ms'&&nxtNum){mode='ms';kapA=null;dig='';toks=[]}
+        else err.push(t+' ရှေ့တွင် ဂဏန်းထည့်ပါ');
+        continue;
+      }
+      if(MODES.indexOf(k)>=0&&pend.length&&!nxtNum){
+        if((k==='ev'||k==='od')&&n!==2){err.push(t+' သည် 2D/6D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
+        mode=k;toks=pend.slice();dig=pend.join('');pend=[];flush();continue;
+      }
+      commitPend();
+      if(k==='rev'){rev=true;continue}
+      if(k==='tote'){if(n!==3)err.push('တွတ် သည် 3D တွင်သာ သုံးနိုင်သည်');else tote=true;continue}
+      if(g){if(!g.length){err.push('"'+t+'" ဂဏန်းမသတ်မှတ်ရသေး သို့ ဤဂိမ်းတွင် မသုံးနိုင်ပါ');continue}g.forEach(x=>set.add(x));continue}
+      if((k==='ev'||k==='od')&&n!==2){err.push(t+' သည် 2D/6D တွင်သာ သုံးနိုင်သည်');continue}
+      mode=k;continue;
+    }
+    if(/^\d+$/.test(t)){if(mode){dig+=t;toks.push(t)}else pend.push(t)}
+    else err.push('"'+t+'" နားမလည်ပါ');
+  }
+  flush();commitPend();
+  if(rev){const add=[];set.forEach(x=>{if(n===2)add.push(x[1]+x[0]);else perms(x,n).forEach(p=>add.push(p))});add.forEach(x=>set.add(x))}
+  return {set,err,tote};
+}
+function tokenize(s){
+  s=nb(s).replace(/[\u200b\u200c\u200d]/g,'');
+  s=s.replace(/(\d+)\s*[rR](?![a-zA-Z])/g,'$1 ပတ် ');
+  s=s.replace(/([\u1000-\u109F]+)(\d)/g,'$1 $2').replace(/(\d)([\u1000-\u109F])/g,'$1 $2');
+  s=s.replace(/[=:\/\-,.;×xX*+>]+/g,' ');
+  return s.trim().split(/\s+/).filter(Boolean);
+}
+function rAmt(line,f){
+  const n=nd(f.game);
+  const L=nb(line).replace(/ပတ်သီး|ပတ်/g,' R ');
+  const re=/(\d+)\s*[=:\/\-]\s*(\d+)\s*[rR]\s*(\d+)/g;
+  const ms=[...L.matchAll(re)];
+  let list=null;
+  if(ms.length&&L.replace(re,'').replace(/[\s,;]/g,'')==='')list=ms.map(m=>[m[1],m[2],m[3]]);
+  else{const m=L.trim().match(/^(\d+)\s+(\d+)\s*[rR]\s*(\d+)$/);if(m&&m[1].length===n&&m[2].length!==n)list=[[m[1],m[2],m[3]]]}
+  if(!list)return null;
+  const items=[],errors=[];
+  list.forEach(x=>{
+    const num=x[0],a1=+x[1],a2=+x[2];
+    if(num.length!==n){errors.push('"'+line+'" - "'+num+'" သည် ဂဏန်း '+n+' လုံးဖြစ်ရမည်');return}
+    if(!(a1>0)){errors.push('"'+line+'" - ပမာဏမှားနေသည်');return}
+    items.push({num,amt:a1,tag:line,k:''});
+    const others=n===2?[num[1]+num[0]]:perms(num,3);
+    if(a2>0)[...new Set(others)].filter(o=>o!==num).sort().forEach(o=>items.push({num:o,amt:a2,tag:line,k:''}));
+  });
+  return {items,errors};
+}
+function parse(text,f){
+  const items=[],errors=[],PR=/(\d+)\s*[=:\/\-]\s*(\d+)/g;
+  nb(text).split(/\n+/).forEach(raw=>{
+    const line=raw.trim();if(!line)return;
+    const ra=rAmt(line,f);if(ra){ra.items.forEach(x=>items.push(x));ra.errors.forEach(e=>errors.push(e));return}
+    const pairs=[...line.matchAll(PR)];
+    let subs=[line];
+    if(pairs.length>=2&&line.replace(PR,'').replace(/[\s,;]/g,'')==='')subs=pairs.map(p=>p[1]+' '+p[2]);
+    subs.forEach(sl=>{
+      const tk=tokenize(sl);if(!tk.length)return;
+      const last=tk[tk.length-1];
+      if(!/^\d+$/.test(last)||+last<=0){errors.push('"'+line+'" - ပမာဏ မတွေ့ပါ');return}
+      tk.pop();
+      const r=expand(tk,f);
+      r.err.forEach(e=>errors.push('"'+line+'" - '+e));
+      if(!r.set.size&&!r.err.length)errors.push('"'+line+'" - ဂဏန်းမတွေ့ပါ');
+      [...r.set].sort().forEach(num=>items.push({num,amt:+last,tag:line,k:r.tote?'t':''}));
+    });
+  });
+  return {items,errors};
+}
+function validate(items,f){
+  const tot=Object.assign({},totalsOf(f.id)),ok=[],rej=[];
+  items.forEach(it=>{
+    if(it.k==='t'){ok.push(it);return}
+    let amt=it.amt;const c=f.closed[it.num];
+    if(c){const cap=Number(c.cap)||0;
+      if(cap<=0){rej.push(Object.assign({},it,{why:(c.type==='hot'?'ဟော့':'မရ')+' - ရောင်းချမှုပိတ်'}));return}
+      const room=cap-(tot[it.num]||0);
+      if(room<=0){rej.push(Object.assign({},it,{why:'ကန့်သတ်ပမာဏ ပြည့်သွား'}));return}
+      if(amt>room){rej.push(Object.assign({},it,{amt:amt-room,why:'ကန့်သတ်ကျော် (ဖြတ်ပြီး)'}));amt=room}}
+    tot[it.num]=(tot[it.num]||0)+amt;ok.push(Object.assign({},it,{amt}));
+  });
+  return {ok,rej};
+}
+
+/* ---------- stats ---------- */
+const toteMemo={};
+function toteSet(f){
+  if(nd(f.game)!==3||!f.result)return new Set();
+  const key=f.result+'|'+(f.toteX||'');if(toteMemo.k===key)return toteMemo.v;
+  const s=new Set(perms(f.result,3));s.delete(f.result);
+  nb(f.toteX||'').split(/[\s,;]+/).filter(x=>/^\d{3}$/.test(x)&&x!==f.result).forEach(x=>s.add(x));
+  toteMemo.k=key;toteMemo.v=s;return s;
+}
+function betWin(b,f,p){
+  if(!f.result)return 0;
+  if(b.k==='t')return (b.num===f.result||toteSet(f).has(b.num))?b.amt*toteRate(p):0;
+  if(b.num===f.result)return b.amt*rateOf(p,f.game);
+  if(S.set.toteAuto&&nd(f.game)===3&&toteSet(f).has(b.num))return b.amt*toteRate(p);
+  return 0;
+}
+function fileStat(f){
+  let sales=0,comm=0,payout=0,cc=0,cm=0,ci=0;const per={},sl=new Set();
+  S.bets.forEach(b=>{if(b.fid!==f.id)return;
+    const p=byId(S.players,b.pid);const r=per[b.pid]||(per[b.pid]={sales:0,comm:0,payout:0});
+    const c=b.amt*((p&&p.comm)||0)/100,w=betWin(b,f,p);
+    sales+=b.amt;comm+=c;payout+=w;r.sales+=b.amt;r.comm+=c;r.payout+=w;sl.add(b.slip)});
+  S.covers.forEach(c=>{if(c.fid!==f.id)return;cc+=c.amt;cm+=c.amt*(c.comm||0)/100;
+    if(f.result&&c.num===f.result)ci+=c.amt*rateOf(byId(S.dealers,c.did),f.game)});
+  return {sales,comm,payout,cc,cm,ci,profit:sales-comm-payout-(cc-cm)+ci,per,done:!!f.result,slips:sl.size};
+}
+function winners(f){
+  return S.bets.filter(b=>b.fid===f.id&&betWin(b,f,byId(S.players,b.pid))>0).map(b=>{
+    const p=byId(S.players,b.pid),w=betWin(b,f,p);return {b,p,r:w/b.amt,w}});
+}
+
+/* ---------- ui helpers ---------- */
+let tab='sell';const draft={text:'',pid:null},ov={did:''},rep={mode:'day',date:todayStr()};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display='none'},2200)}
+function modal(h){$('#modal').innerHTML='<div class="mb" data-a="mclose"></div><div class="mc">'+h+'</div>';$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML=''}
+function formModal(title,fields,onSave){
+  let h='<h3>'+esc(title)+'</h3>';
+  fields.forEach(f=>{const id='ff_'+f.k;
+    if(f.t==='check')h+='<label class="chk"><input type="checkbox" id="'+id+'" '+(f.v?'checked':'')+'> '+esc(f.l)+'</label>';
+    else if(f.t==='select')h+='<label>'+esc(f.l)+'<select id="'+id+'">'+f.o.map(o=>'<option value="'+esc(o[0])+'" '+(o[0]===f.v?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>';
+    else if(f.t==='area')h+='<label>'+esc(f.l)+'<textarea id="'+id+'" rows="4" placeholder="'+esc(f.ph||'')+'">'+esc(f.v||'')+'</textarea></label>';
+    else h+='<label>'+esc(f.l)+'<input id="'+id+'" type="'+(f.t||'text')+'" value="'+esc(f.v==null?'':f.v)+'" placeholder="'+esc(f.ph||'')+'" '+(f.t==='number'?'inputmode="decimal"':'')+'></label>'+
+      (f.dl?'<div class="chips" style="margin-top:-4px">'+f.dl.map(x=>'<button class="chip" data-a="setf" data-k="'+f.k+'" data-v="'+x+'">'+x+'</button>').join('')+'</div>':'')});
+  h+='<div class="row"><button class="btn" data-a="mclose">မလုပ်တော့ပါ</button><button class="btn pri" id="ff_ok" style="flex:1">သိမ်းမည်</button></div>';
+  modal(h);
+  $('#ff_ok').onclick=()=>{const o={};fields.forEach(f=>{const el=$('#ff_'+f.k);o[f.k]=f.t==='check'?el.checked:el.value});if(onSave(o)!==false)closeModal()};
+}
+function sendViber(text){
+  if(window.AndroidBridge){window.AndroidBridge.viber(text);return}
+  try{if(navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{})}catch(e){}
+  const a=document.createElement('a');a.href='viber://forward?text='+encodeURIComponent(text);document.body.appendChild(a);a.click();a.remove();
+  toast('Viber ဖွင့်နေသည် (စာကို ကူးယူပြီးသား)');
+}
+function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('ကူးယူပြီး'),()=>prompt('ကူးယူပါ',t))}catch(e){prompt('ကူးယူပါ',t)}}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+const shopName=()=>S.set.slip.shop||S.set.slip.title||'';
+
+/* ---------- slip ---------- */
+function slipData(fid,scope){
+  const f=byId(S.files,fid);
+  const bets=S.bets.filter(b=>b.fid===fid&&(scope.slip?b.slip===scope.slip:b.pid===scope.pid));
+  const m={};bets.forEach(b=>{const k=b.num+(b.k==='t'?'T':'');m[k]=(m[k]||0)+b.amt});
+  const rows=Object.keys(m).sort().map(k=>({num:k.replace('T',''),t:k.indexOf('T')>=0,amt:m[k]}));
+  const p=byId(S.players,bets[0]?bets[0].pid:scope.pid);
+  return {f,p,rows,total:rows.reduce((a,r)=>a+r.amt,0),no:scope.slip||'-',t:bets.length?bets[bets.length-1].t:Date.now()};
+}
+function buildSlip(d){
+  const s=S.set.slip,L=[],c=(t,b)=>L.push({t,b,c:1});
+  if(s.title)c(s.title,1);if(s.shop)c(s.shop);if(s.head)c(s.head);
+  L.push({sep:1});
+  if(s.file)L.push({t:'ဖိုင်: '+d.f.label+' ('+d.f.game+')'});
+  if(s.date)L.push({t:'ရက်စွဲ: '+d.f.date+(s.time?'  '+hhmm(d.t):'')});
+  if(s.player&&d.p)L.push({t:'ထိုးသား: '+d.p.name});
+  if(s.no&&d.no!=='-')L.push({t:'Slip #'+d.no});
+  L.push({sep:1});
+  const cols=Math.min(3,Math.max(1,+s.cols||1));
+  for(let i=0;i<d.rows.length;i+=cols)L.push({cells:d.rows.slice(i,i+cols).map(r=>r.num+(r.t?' (တွတ်)':'')+' = '+fmt(r.amt))});
+  L.push({sep:1});
+  if(s.total)L.push({t:'စုစုပေါင်း: '+fmt(d.total)+'  ('+d.rows.length+' ကွက်)',b:1});
+  if(s.footer)c(s.footer);
+  return L;
+}
+const slipText=d=>buildSlip(d).map(l=>l.sep?'----------------':l.cells?l.cells.join('     '):l.t).join('\n');
+function drawSlip(cv,d){
+  const s=S.set.slip,W=480,pad=22,fs=+s.size||20,lh=fs*1.6,L=buildSlip(d),dpr=2;
+  const H=pad*2+L.length*lh+8;cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);
+  x.fillStyle=s.bg||'#fff';x.fillRect(0,0,W,H);x.fillStyle=s.fg||'#111';x.strokeStyle=s.fg||'#111';x.textBaseline='middle';
+  let y=pad+lh/2;
+  L.forEach(l=>{
+    if(l.sep){x.setLineDash([4,4]);x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();x.setLineDash([])}
+    else{x.font=(l.b?'bold ':'')+fs+'px "Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif';
+      if(l.cells){const cw=(W-pad*2)/l.cells.length;x.textAlign='left';l.cells.forEach((t,i)=>x.fillText(t,pad+i*cw,y))}
+      else if(l.c){x.textAlign='center';x.fillText(l.t,W/2,y)}
+      else{x.textAlign='left';x.fillText(l.t,pad,y)}}
+    y+=lh;
+  });
+}
+let slipCtx=null;
+function openSlip(fid,scope){
+  const d=slipData(fid,scope);if(!d.rows.length){toast('Slip မရှိပါ');return}
+  slipCtx={fid,scope};
+  modal('<h3>Slip</h3><canvas id="cv" style="width:100%;border:1px solid var(--bd);border-radius:8px"></canvas>'+
+    '<div class="row wrap"><button class="btn pri" data-a="slipViber">Viber ပို့</button><button class="btn" data-a="slipPng">ပုံအဖြစ် သိမ်း/ပို့</button><button class="btn" data-a="slipCopy">စာကူး</button></div>'+
+    (scope.slip&&d.p?'<div class="row"><button class="btn" data-a="slipAll" style="flex:1">ဤထိုးသား၏ ဖိုင်တစ်ခုလုံး Slip</button></div>':'')+
+    '<button class="btn" data-a="mclose" style="width:100%">ပိတ်မည်</button>');
+  drawSlip($('#cv'),d);
+}
+function redrawPrev(){
+  const cv=$('#pcv');if(!cv)return;const f=curFile();
+  const d={f,p:{name:'ဥပမာ'},rows:[{num:'12',amt:500},{num:'34',amt:300},{num:'56',amt:1000},{num:'78',amt:200}],total:2000,no:1,t:Date.now()};
+  drawSlip(cv,d);
+}
+
+/* ---------- views ---------- */
+function vSell(){
+  const f=curFile();if(!draft.pid||!byId(S.players,draft.pid))draft.pid=S.players[0].id;
+  const n=nd(f.game),cg=Object.keys(S.groups).filter(k=>!BUILTIN[k]);
+  const base=n===2?['ပါဝါ','နက္ခတ်','ညီကို','ကိုညီ','အပူး','စုံစုံ','မမ','စုံမ','မစုံ']:['ထွိုင်','အပူး','ရာပြည့်'];
+  const chips=base.concat(cg,n===2?['ထိပ်','နောက်','အခွေ','အခွေပူး','ပတ်','ကပ်','စုံကပ်','မကပ်']:['ထိပ်','နောက်','အခွေ','ပတ်','အလယ်စီးရီး','ထိပ်စီးရီး','နောက်စီးရီး','တွတ်']);
+  const slips=slipsOf(f.id);
+  return '<div class="card"><div class="row"><label style="flex:1;margin:0">ထိုးသား<select data-s="pid">'+
+    S.players.map(p=>'<option value="'+p.id+'" '+(p.id===draft.pid?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><button class="btn sm" data-a="newPlayer">+ အသစ်</button></div>'+
+    (f.locked?'<div class="warn">ဤဖိုင်ကို ရောင်းချမှု ပိတ်ထားသည်</div>':'')+
+    '<div class="chips">'+chips.map(c=>'<button class="chip" data-a="ins" data-k="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'+
+    '<textarea id="txt" rows="6" placeholder="12 500&#10;34=300&#10;25R500 (ပတ်သီး)&#10;ပါဝါ 1000&#10;ထိပ် 3 200&#10;123 အခွေ 100">'+esc(draft.text)+'</textarea>'+
+    '<details class="mut"><summary>ရိုက်နည်း ဥပမာများ</summary>'+
+    '12 500 · 25R500 · ပါဝါ 1000 · ထိပ် 3 200 · နောက် 7 200<br>'+
+    '123 အခွေ 100 · အခွေပူး 12 100 · စုံကပ် 3 100 · မကပ် 3 100<br>'+
+    '2D/6D: 1234ကပ် 567R 100<br>'+
+    '3D: 1 အလယ်စီးရီး 1 100 · ထိပ်စီးရီး 12 100 · 12 နောက်စီးရီး 100 · ထွိုင် 100 · ရာပြည့် 100 · 123 တွတ် 100<br>'+
+    'တစ်ကြောင်းထဲ အများကြီး: 12-500 34-300</details>'+
+    '<div id="pv"></div><div class="row"><button class="btn" data-a="clr">ရှင်း</button><button class="btn pri" data-a="commit" style="flex:1">သိမ်းမည်</button></div></div>'+
+    '<div class="card"><h4>'+esc(f.label)+' - အရောင်းမှတ်တမ်း</h4>'+(slips.length?'<div class="list">'+slips.map(s=>{const p=byId(S.players,s.pid);
+      return '<div><span><b>#'+s.no+'</b> '+esc(p?p.name:'—')+'<br><small class="mut">'+hhmm(s.t)+' · '+s.n+' ကွက် · '+fmt(s.total)+'</small></span>'+
+      '<button class="btn sm" data-a="slip" data-no="'+s.no+'">Slip</button><button class="btn sm" data-a="editSlip" data-no="'+s.no+'">ပြင်</button><button class="btn sm red" data-a="delSlip" data-no="'+s.no+'">ဖျက်</button></div>'}).join('')+'</div>':'<div class="mut">မရှိသေးပါ</div>')+'</div>';
+}
+function slipsOf(fid){
+  const m=new Map();
+  S.bets.forEach(b=>{if(b.fid!==fid)return;let s=m.get(b.slip);if(!s){s={no:b.slip,pid:b.pid,t:b.t,n:0,total:0};m.set(b.slip,s)}s.n++;s.total+=b.amt});
+  return [...m.values()].sort((a,b)=>b.no-a.no);
+}
+function updatePreview(){
+  const el=$('#pv');if(!el)return;const f=curFile();
+  if(!draft.text.trim()){el.innerHTML='';return}
+  const r=parse(draft.text,f),v=validate(r.items,f),tot=v.ok.reduce((a,x)=>a+x.amt,0);
+  el.innerHTML='<div class="pv">'+r.errors.map(e=>'<div class="er">⚠ '+esc(e)+'</div>').join('')+
+    v.rej.map(x=>'<div class="er">✖ '+x.num+' = '+fmt(x.amt)+' ('+esc(x.why)+')</div>').join('')+
+    '<div>'+v.ok.length+' ကွက် · စုစုပေါင်း <b>'+fmt(tot)+'</b></div><div class="nums">'+
+    v.ok.slice(0,60).map(x=>'<span>'+x.num+(x.k==='t'?'(တွတ်)':'')+'='+fmt(x.amt)+'</span>').join('')+(v.ok.length>60?'<span>…</span>':'')+'</div></div>';
+}
+function commitSell(){
+  const f=curFile();if(f.locked){toast('ဖိုင်ကို ပိတ်ထားသည်');return}
+  const p=byId(S.players,draft.pid);if(!p){toast('ထိုးသား ရွေးပါ');return}
+  const r=parse(draft.text,f),v=validate(r.items,f);
+  if(!v.ok.length){toast('သိမ်းစရာ မရှိပါ');return}
+  if((r.errors.length||v.rej.length)&&!confirm('အမှား/ပိတ်ထားသော ဂဏန်းများ ပါနေသည်။ ရောင်းလို့ရသောအပိုင်းကိုသာ သိမ်းမလား?'))return;
+  const no=++S.seq,t=Date.now();
+  v.ok.forEach(it=>S.bets.push({id:uid(),fid:f.id,pid:p.id,num:it.num,amt:it.amt,t,slip:no,tag:it.tag,k:it.k||''}));
+  draft.text='';save();render();toast('Slip #'+no+' သိမ်းပြီး');
+  if(S.set.autoSlip)openSlip(f.id,{slip:no});
+}
+
+function vNums(){
+  const f=curFile(),tot=totalsOf(f.id),lim=limitOf(f),n=nd(f.game),sum=Object.values(tot).reduce((a,b)=>a+b,0),ovl=overflowList(f),dl=byId(S.dealers,ov.did),dc=(dl&&dl.comm)||0,ot=ovl.reduce((a,x)=>a+x.amt,0);
+  let h='<div class="card"><div class="kv"><span>အရောင်းစုစုပေါင်း</span><b>'+fmt(sum)+'</b></div><div class="kv"><span>ကျွံကန့်သတ် (တစ်ကွက်)</span><b>'+fmt(lim)+'</b></div><div class="kv"><span>ကျွံဂဏန်း</span><b class="'+(ovl.length?'neg':'')+'">'+ovl.length+' ကွက်</b></div></div>';
+  if(n===2){
+    h+='<div class="card"><h4>ဂဏန်းအလိုက် စာရင်း (နှိပ်၍ ပိတ်/ဖွင့်)</h4><div class="grid">'+ALL(2).map(k=>{
+      const a=tot[k]||0,c=f.closed[k];
+      return '<div class="cell '+(a>lim?'ov':a>0?'has':'')+' '+(c?c.type:'')+'" data-a="cell" data-n="'+k+'"><b>'+k+'</b>'+(a?short(a):'&nbsp;')+'</div>'}).join('')+'</div></div>';
+  }else{
+    const top=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,80);
+    h+='<div class="card"><h4>အရောင်းအများဆုံး ဂဏန်းများ</h4><div class="nums">'+(top.map(k=>'<span data-a="cell" data-n="'+k+'" style="'+(tot[k]>lim?'background:#fecaca':'')+'">'+k+'='+fmt(tot[k])+'</span>').join('')||'<span>မရှိသေးပါ</span>')+'</div></div>';
+  }
+  const cl=Object.keys(f.closed).sort();
+  h+='<div class="card"><h4>ဟော့ / မရ ဂဏန်းများ (အရောင်းပိတ်)</h4><div class="chips">'+(cl.map(k=>{const c=f.closed[k];
+    return '<button class="chip '+c.type+'" data-a="unclose" data-n="'+k+'">'+k+(c.cap>0?' ('+fmt(c.cap)+')':'')+' ✕</button>'}).join('')||'<span class="mut">မရှိသေးပါ</span>')+'</div>'+
+    '<div class="row"><button class="btn pri" data-a="closeNums" style="flex:1">+ ဂဏန်းများ ပိတ်မည်</button></div><div class="mut">ပမာဏ 0 = လုံးဝမရောင်းပါ၊ ပမာဏထည့်လျှင် ထိုပမာဏအထိသာ ရောင်းမည်</div></div>';
+  h+='<div class="card"><h4>ကျွံဂဏန်း - Viber ပို့၍ ဝယ်မည်</h4><label>ဝယ်မည့်ဒိုင်<select data-s="did"><option value="">ဒိုင်မရွေးပါ</option>'+
+    S.dealers.map(d=>'<option value="'+d.id+'" '+(d.id===ov.did?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></label>';
+  if(ovl.length){
+    h+='<div class="nums">'+ovl.map(x=>'<span>'+x.num+'='+fmt(x.amt)+'</span>').join('')+'</div><div class="kv"><span>ကျွံစုစုပေါင်း</span><b>'+fmt(ot)+'</b></div><div class="kv"><span>ဒိုင်က ကော်မရှင်ပြန်ပေး ('+dc+'%)</span><b>'+fmt(ot*dc/100)+'</b></div><div class="kv"><span>ကျွန်ုပ် ပေးရမည့်ငွေ (သားတင်)</span><b>'+fmt(ot-ot*dc/100)+'</b></div>'+
+    '<div class="row wrap"><button class="btn pri" data-a="sendOv" style="flex:1">Viber ပို့ပြီး ဝယ်ပြီးမှတ်မည်</button><button class="btn" data-a="copyOv">စာကူး</button><button class="btn" data-a="buyOv">ဝယ်ပြီးမှတ်ရုံ</button></div>';
+  }else h+='<div class="mut">ကျွံဂဏန်း မရှိပါ</div>';
+  h+='</div>';
+  const bt=new Map();S.covers.forEach(c=>{if(c.fid!==f.id)return;let b=bt.get(c.bt);if(!b){b={id:c.bt,did:c.did,t:c.t,n:0,tot:0};bt.set(c.bt,b)}b.n++;b.tot+=c.amt});
+  if(bt.size)h+='<div class="card"><h4>ဝယ်ထားသော စာရင်း</h4><div class="list">'+[...bt.values()].map(b=>{const d=byId(S.dealers,b.did);
+    return '<div><span>'+esc(d?d.name:'ဒိုင်မရွေး')+'<br><small class="mut">'+hhmm(b.t)+' · '+b.n+' ကွက် · '+fmt(b.tot)+'</small></span><button class="btn sm red" data-a="delBatch" data-id="'+b.id+'">ဖျက်</button></div>'}).join('')+'</div></div>';
+  return h;
+}
+function ovText(f,l){
+  return [shopName(),f.date+' '+f.label+' ('+f.game+')'].filter(Boolean).concat(l.map(x=>x.num+'='+x.amt),['စုစုပေါင်း='+l.reduce((a,x)=>a+x.amt,0)]).join('\n');
+}
+function recordCover(f,l){
+  const bt=uid(),t=Date.now();
+  const dcm=(byId(S.dealers,ov.did)||{}).comm||0;l.forEach(x=>S.covers.push({id:uid(),bt,fid:f.id,did:ov.did||null,num:x.num,amt:x.amt,t,comm:dcm}));
+}
+
+let repRange=()=>{if(rep.mode==='day')return [rep.date,rep.date];const d=parseD(rep.date),s=addDays(d,-((d.getDay()+6)%7));return [fmtD(s),fmtD(addDays(s,6))]};
+function repData(){
+  const r=repRange(),files=S.files.filter(f=>f.date>=r[0]&&f.date<=r[1]).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:x.label<y.label?-1:1);
+  const st=files.map(f=>({f,s:fileStat(f)})),T={sales:0,comm:0,payout:0,cc:0,cm:0,ci:0,profit:0},P={};
+  st.forEach(x=>{['sales','comm','payout','cc','cm','ci','profit'].forEach(k=>T[k]+=x.s[k]);
+    Object.keys(x.s.per).forEach(pid=>{const q=P[pid]||(P[pid]={sales:0,comm:0,payout:0});['sales','comm','payout'].forEach(k=>q[k]+=x.s.per[pid][k])})});
+  return {r,st,T,P};
+}
+function vRep(){
+  const D=repData(),r=D.r,T=D.T,pend=D.st.filter(x=>!x.s.done&&x.s.sales>0).length;
+  let h='<div class="card"><div class="tabs"><button class="btn '+(rep.mode==='day'?'on':'')+'" data-a="repMode" data-m="day">တစ်နေ့စာ</button><button class="btn '+(rep.mode==='week'?'on':'')+'" data-a="repMode" data-m="week">တစ်ပတ်စာ</button></div>'+
+    '<input type="date" data-s="rdate" value="'+rep.date+'"><div class="mut">ကာလ: '+r[0]+(r[0]!==r[1]?' ~ '+r[1]:'')+'</div></div>';
+  if(pend)h+='<div class="warn">ပေါက်ဂဏန်း မထည့်ရသေးသော ဖိုင် '+pend+' ခုရှိသည် - အမြတ်/အရှုံးမှာ မပြည့်စုံသေးပါ</div>';
+  h+='<div class="card"><div class="stat"><div>အရောင်း<b>'+fmt(T.sales)+'</b></div><div>ကော်မရှင်<b>'+fmt(T.comm)+'</b></div><div>ပေါက်ငွေပေးရန်<b>'+fmt(T.payout)+'</b></div><div>ကျွံဝယ်(ကော်မရှင်နုတ်)/ပြန်ရ<b>'+fmt(T.cc-T.cm)+' / '+fmt(T.ci)+'</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><span>အသားတင် အမြတ်/အရှုံး</span><b class="'+(T.profit>=0?'pos':'neg')+'" style="font-size:20px">'+fmt(T.profit)+'</b></div>'+
+    '<div class="row"><button class="btn" data-a="shareRep" style="flex:1">စာရင်းချုပ် Viber ပို့</button></div></div>';
+  if(rep.mode==='week'){
+    h+='<div class="card"><h4>နေ့အလိုက်</h4><table><tr><th>ရက်</th><th>အရောင်း</th><th>ပေါက်</th><th>အမြတ်</th></tr>';
+    for(let i=0;i<7;i++){const ds=fmtD(addDays(parseD(r[0]),i));let a=0,b=0,c=0;
+      D.st.forEach(x=>{if(x.f.date===ds){a+=x.s.sales;b+=x.s.payout;c+=x.s.profit}});
+      h+='<tr><td>'+ds.slice(5)+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td class="'+(c>=0?'pos':'neg')+'">'+fmt(c)+'</td></tr>'}
+    h+='</table></div>';
+  }
+  h+='<div class="card"><h4>ဖိုင်အလိုက်</h4>'+(D.st.length?'<table><tr><th>ဖိုင်</th><th>အရောင်း</th><th>ပေါက်</th><th>အမြတ်</th></tr>'+D.st.map(x=>
+    '<tr><td>'+esc(x.f.label)+' <small class="mut">'+x.f.date.slice(5)+' '+x.f.game+(x.f.result?' ['+esc(x.f.result)+']':'')+'</small></td><td>'+fmt(x.s.sales)+'</td><td>'+fmt(x.s.payout)+'</td><td class="'+(x.s.profit>=0?'pos':'neg')+'">'+fmt(x.s.profit)+(x.s.done?'':'*')+'</td></tr>').join('')+'</table>':'<div class="mut">ဖိုင်မရှိပါ</div>')+'</div>';
+  const pk=Object.keys(D.P);
+  h+='<div class="card"><h4>ထိုးသားအလိုက် ရှင်းရန်</h4>'+(pk.length?'<table><tr><th>အမည်</th><th>အရောင်း</th><th>ပေါက်</th><th>ရှင်းရန်</th><th></th></tr>'+pk.map(pid=>{const q=D.P[pid],p=byId(S.players,pid),net=q.sales-q.comm-q.payout;
+    return '<tr><td>'+esc(p?p.name:'—')+'</td><td>'+fmt(q.sales)+'</td><td>'+fmt(q.payout)+'</td><td class="'+(net>=0?'pos':'neg')+'">'+(net>=0?'+':'')+fmt(net)+'</td><td><button class="btn sm" data-a="stmt" data-id="'+pid+'">Viber</button></td></tr>'}).join('')+'</table><div class="mut">+ = ထိုးသားက ဒိုင်သို့ပေးရန်၊ − = ဒိုင်က ထိုးသားသို့ပေးရန်</div>':'<div class="mut">မရှိပါ</div>')+'</div>';
+  return h;
+}
+function stmtText(pid,D){
+  const p=byId(S.players,pid),L=[shopName(),'စာရင်းရှင်း',D.r[0]+(D.r[0]!==D.r[1]?' ~ '+D.r[1]:''),'ထိုးသား: '+(p?p.name:'—'),'----------------'];
+  let s=0,c=0,w=0;
+  D.st.forEach(x=>{const q=x.s.per[pid];if(!q)return;s+=q.sales;c+=q.comm;w+=q.payout;
+    L.push(x.f.date.slice(5)+' '+x.f.label+'('+x.f.game+') အရောင်း '+fmt(q.sales)+' ပေါက် '+fmt(q.payout)+(x.f.result?'':' (ရလဒ်မထည့်ရသေး)'))});
+  const net=s-c-w;
+  L.push('----------------','အရောင်း: '+fmt(s),'ကော်မရှင်: '+fmt(c),'ပေါက်ငွေ: '+fmt(w),(net>=0?'ထိုးသားပေးရန်: ':'ဒိုင်ပေးရန်: ')+fmt(Math.abs(net)));
+  return L.filter(x=>x!=='').join('\n');
+}
+
+function vRes(){
+  const f=curFile(),n=nd(f.game);
+  let h='<div class="card"><label>ပေါက်ဂဏန်း ('+n+' လုံး) - '+esc(f.label)+' · '+esc(f.date)+'</label><div class="row"><input id="resv" inputmode="numeric" maxlength="'+n+'" value="'+esc(f.result)+'" style="flex:1;font-size:24px;text-align:center"><button class="btn pri" data-a="saveRes">သိမ်းမည်</button></div></div>';
+  if(!f.result)return h+'<div class="card mut">ပေါက်ဂဏန်း ထည့်လျှင် ပေါက်သီးစာရင်း ပေါ်လာမည်</div>';
+  const W=winners(f),st=fileStat(f),cw=S.covers.filter(c=>c.fid===f.id&&c.num===f.result);
+  if(n===3){const tt=totalsOf(f.id),ts=[...toteSet(f)].sort();
+    h+='<div class="card"><h4>တွတ်ရသော ဂဏန်းများ</h4><div class="mut">ပေါက်သီး '+esc(f.result)+' ဖြစ်လျှင် ကျန်ပတ်ဂဏန်းများနှင့် ထပ်ထည့်ထားသော ဂဏန်းများ တွတ်ရသည် (×'+fmt(S.set.pay.tote)+')'+(S.set.toteAuto?'':' - အလိုအလျောက်တွက်ခြင်း ပိတ်ထားသည် (စီမံတွင် ဖွင့်ပါ)')+'</div><div class="nums">'+ts.map(x=>'<span>'+x+(tt[x]?'='+fmt(tt[x]):'')+'</span>').join('')+'</div><label style="margin-top:8px">ထပ်တွတ်ရသော ဂဏန်းများ (ဥပမာ 367 366)<input id="tx" value="'+esc(f.toteX||'')+'"></label><button class="btn" data-a="saveTx">သိမ်းမည်</button></div>'}
+  h+='<div class="card"><h4>ပေါက်သီး စာရင်း - '+esc(f.result)+'</h4>'+(W.length?'<table><tr><th>ထိုးသား</th><th>Slip</th><th>ထိုးကြေး</th><th>အဆ</th><th>ပေါက်ငွေ</th></tr>'+W.map(x=>
+    '<tr><td>'+esc(x.p?x.p.name:'—')+'</td><td>#'+x.b.slip+' '+x.b.num+(x.b.k==='t'||x.b.num!==f.result?' တွတ်':'')+'</td><td>'+fmt(x.b.amt)+'</td><td>×'+fmt(x.r)+'</td><td>'+fmt(x.w)+'</td></tr>').join('')+
+    '<tr><td colspan="4"><b>စုစုပေါင်း</b></td><td><b>'+fmt(st.payout)+'</b></td></tr></table><div class="row"><button class="btn" data-a="shareWin" style="flex:1">Viber ပို့</button></div>':'<div class="mut">ပေါက်သီး မရှိပါ</div>')+'</div>';
+  if(cw.length)h+='<div class="card"><h4>ကျွံဝယ်ထားသည့် ဒိုင်ဆီမှ ပြန်ရမည့်စာရင်း</h4><table>'+cw.map(c=>{const d=byId(S.dealers,c.did);return '<tr><td>'+esc(d?d.name:'ဒိုင်မရွေး')+'</td><td>'+fmt(c.amt)+'</td><td>×'+fmt(rateOf(d,f.game))+'</td><td>'+fmt(c.amt*rateOf(d,f.game))+'</td></tr>'}).join('')+'</table></div>';
+  h+='<div class="card"><div class="kv"><span>အရောင်း</span><b>'+fmt(st.sales)+'</b></div><div class="kv"><span>ကော်မရှင်</span><b>'+fmt(st.comm)+'</b></div><div class="kv"><span>ပေါက်ငွေ</span><b>'+fmt(st.payout)+'</b></div><div class="kv"><span>ကျွံဝယ်ငွေ (ကော်မရှင်နုတ်) / ပြန်ရငွေ</span><b>'+fmt(st.cc-st.cm)+' / '+fmt(st.ci)+'</b></div><div class="kv"><span>အမြတ်/အရှုံး</span><b class="'+(st.profit>=0?'pos':'neg')+'">'+fmt(st.profit)+'</b></div></div>';
+  return h;
+}
+
+function vSet(){
+  const sl=S.set.slip,files=S.files.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  let h=licCard()+'<div class="card"><h4>ဖိုင်များ (တစ်ရက်စာ ကြိုက်သလောက် ခွဲနိုင်)</h4><div class="list">'+files.map(f=>{const s=fileStat(f);
+    return '<div><span>'+(f.id===S.cur.fid?'● ':'')+'<b>'+esc(f.label)+'</b> <small class="mut">'+f.date+' · '+f.game+(f.slot?' '+f.slot:'')+(f.locked?' · 🔒':'')+'<br>အရောင်း '+fmt(s.sales)+(f.result?' · ပေါက် '+esc(f.result):'')+'</small></span>'+
+    '<button class="btn sm" data-a="selFile" data-id="'+f.id+'">ဖွင့်</button><button class="btn sm" data-a="editFile" data-id="'+f.id+'">ပြင်</button><button class="btn sm red" data-a="delFile" data-id="'+f.id+'">ဖျက်</button></div>'}).join('')+'</div>'+
+    '<div class="row"><button class="btn pri" data-a="newFile" style="flex:1">+ ဖိုင်အသစ်</button></div></div>';
+  h+='<div class="card"><h4>ထိုးသားများ</h4><div class="list">'+S.players.map(p=>'<div><span>'+esc(p.name)+'<br><small class="mut">'+esc(p.phone||'')+' ကော်မရှင် '+(p.comm||0)+'%'+Object.keys(p.pay||{}).filter(k=>p.pay[k]).map(k=>' · '+k+'×'+p.pay[k]).join('')+'</small></span><button class="btn sm" data-a="editPlayer" data-id="'+p.id+'">ပြင်</button><button class="btn sm red" data-a="delPlayer" data-id="'+p.id+'">ဖျက်</button></div>').join('')+'</div><div class="row"><button class="btn pri" data-a="newPlayer" style="flex:1">+ ထိုးသားအသစ်</button></div></div>';
+  h+='<div class="card"><h4>ဒိုင်များ (ကျွံဂဏန်း ဝယ်ရန်)</h4><div class="list">'+(S.dealers.map(d=>'<div><span>'+esc(d.name)+'<br><small class="mut">'+esc(d.phone||'')+' ပြန်ကော်မရှင် '+(d.comm||0)+'%'+Object.keys(d.pay||{}).filter(k=>d.pay[k]).map(k=>' · '+k+'×'+d.pay[k]).join('')+'</small></span><button class="btn sm" data-a="editDealer" data-id="'+d.id+'">ပြင်</button><button class="btn sm red" data-a="delDealer" data-id="'+d.id+'">ဖျက်</button></div>').join('')||'<div class="mut">မရှိသေးပါ</div>')+'</div><div class="row"><button class="btn pri" data-a="newDealer" style="flex:1">+ ဒိုင်အသစ်</button></div></div>';
+  h+='<div class="card"><h4>ပုံသေ အလျော်အဆ နှင့် ကျွံကန့်သတ်</h4>'+GAMES.map(g=>'<div class="row"><b style="width:36px">'+g+'</b><label style="flex:1;margin:0">အလျော်အဆ<input type="number" inputmode="decimal" data-p="set.pay.'+g+'" value="'+S.set.pay[g]+'"></label><label style="flex:1;margin:0">ကျွံကန့်သတ်<input type="number" inputmode="decimal" data-p="set.limit.'+g+'" value="'+S.set.limit[g]+'"></label></div>').join('')+
+    '<div class="row"><b style="width:36px">တွတ်</b><label style="flex:1;margin:0">3D တွတ် အဆ<input type="number" inputmode="decimal" data-p="set.pay.tote" value="'+S.set.pay.tote+'"></label></div>'+
+    '<label class="chk"><input type="checkbox" data-p="set.toteAuto" '+(S.set.toteAuto?'checked':'')+'> 3D တွတ်ရသောဂဏန်းများကို ပေါက်ငွေတွင် အလိုအလျောက် ထည့်တွက်</label><div class="mut">ပုံသေ - 2D ×80 (90 ရွေးနိုင်) · 3D ×550 (700 ရွေးနိုင်) · 6D ×95 · တွတ် ×10။ ထိုးသား/ဒိုင်တစ်ဦးချင်းအတွက် ပြင်ဆင်စာမျက်နှာတွင် သတ်မှတ်နိုင်သည်။ 6D = 2D နည်းတူ ဂဏန်း ၂ လုံး၊ တစ်နေ့ ၆ ကြိမ်ထွက်။</div></div>';
+  h+='<div class="card"><h4>ဂဏန်းအုပ်စုများ</h4><div class="mut">ပါဝါ၊ နက္ခတ်၊ ညီကို၊ ကိုညီ၊ အပူး၊ စုံစုံ၊ မမ၊ စုံမ၊ မစုံ (2D/6D) နှင့် ထွိုင်၊ အပူး၊ ရာပြည့် (3D) တို့ကို built-in ထည့်ပေးထားသည်။ မိမိသုံးသည့် အုပ်စုများ (ဥပမာ မော်ဒန်) သို့မဟုတ် မတူသော အဓိပ္ပာယ်ကို အောက်တွင် ကိုယ်တိုင်သတ်မှတ်ပါ။ နာမည်တူလျှင် ကိုယ်တိုင်သတ်မှတ်သည်က ဦးစားပေးသည်။</div><div class="list">'+
+    (Object.keys(S.groups).map(k=>'<div><span><b>'+esc(k)+'</b> <small class="mut">'+S.groups[k].length+' ကွက်'+(S.groups[k].length?'':' (မသတ်မှတ်ရသေး)')+'</small></span><button class="btn sm" data-a="editGroup" data-k="'+esc(k)+'">ပြင်</button><button class="btn sm red" data-a="delGroup" data-k="'+esc(k)+'">ဖျက်</button></div>').join(''))+'</div><div class="row"><button class="btn pri" data-a="newGroup" style="flex:1">+ အုပ်စုအသစ်</button></div></div>';
+  const ck=(k,l)=>'<label class="chk"><input type="checkbox" data-p="set.slip.'+k+'" '+(sl[k]?'checked':'')+'> '+l+'</label>';
+  h+='<div class="card"><h4>Slip ပုံစံ စိတ်ကြိုက်ပြင်ရန်</h4><canvas id="pcv" style="width:100%;border:1px solid var(--bd);border-radius:8px;margin-bottom:8px"></canvas>'+
+    '<label>ခေါင်းစဉ်<input data-p="set.slip.title" value="'+esc(sl.title)+'"></label><label>ဆိုင်/ဒိုင်အမည်<input data-p="set.slip.shop" value="'+esc(sl.shop)+'"></label>'+
+    '<label>ခေါင်းစီးအပိုစာသား (ဖုန်းနံပါတ် စသည်)<input data-p="set.slip.head" value="'+esc(sl.head)+'"></label><label>အောက်ခြေစာသား<input data-p="set.slip.footer" value="'+esc(sl.footer)+'"></label>'+
+    ck('file','ဖိုင်အမည်ပြ')+ck('date','ရက်စွဲပြ')+ck('time','အချိန်ပြ')+ck('player','ထိုးသားအမည်ပြ')+ck('no','Slip နံပါတ်ပြ')+ck('total','စုစုပေါင်းပြ')+
+    '<div class="row"><label style="flex:1;margin:0">တစ်တန်းရှိ ကွက်ရေ (1-3)<input type="number" min="1" max="3" data-p="set.slip.cols" value="'+sl.cols+'"></label><label style="flex:1;margin:0">စာလုံးအရွယ်<input type="number" min="14" max="34" data-p="set.slip.size" value="'+sl.size+'"></label></div>'+
+    '<div class="row"><label style="flex:1;margin:0">နောက်ခံအရောင်း<input type="color" data-p="set.slip.bg" value="'+sl.bg+'"></label><label style="flex:1;margin:0">စာအရောင်<input type="color" data-p="set.slip.fg" value="'+sl.fg+'"></label></div>'+
+    '<label class="chk"><input type="checkbox" data-p="set.autoSlip" '+(S.set.autoSlip?'checked':'')+'> သိမ်းပြီးတာနဲ့ Slip ကို အလိုအလျောက်ဖွင့်</label></div>';
+  h+='<div class="card"><h4>Backup / Restore</h4><div class="mut">ဒေတာများကို ဤဖုန်းတွင်သာ သိမ်းထားသည်။ ပုံမှန် backup လုပ်ထားပါ။</div><div class="row wrap"><button class="btn" data-a="backup">Backup ဖိုင်သိမ်း</button><button class="btn" data-a="restore">Restore</button><button class="btn red" data-a="reset">အားလုံးဖျက်</button></div></div>';
+  return h;
+}
+
+function renderTop(){const f=curFile();$('#top').innerHTML='<button class="fsel" data-a="pickFile"><b>'+esc(f.label)+'</b> <small>'+esc(f.date)+' · '+f.game+(f.slot?' '+esc(f.slot):'')+(f.locked?' · 🔒':'')+(f.result?' · ပေါက် '+esc(f.result):'')+'</small> ▾</button>'}
+const TABS=[['sell','🧾','ရောင်း',vSell],['nums','🔢','ဂဏန်း',vNums],['rep','📊','စာရင်း',vRep],['res','🏆','ပေါက်သီး',vRes],['set','⚙️','စီမံ',vSet]];
+function render(){
+  const t=TABS.find(x=>x[0]===tab);
+  $('#app').innerHTML=t[3]();
+  $('#nav').innerHTML=TABS.map(x=>'<button class="'+(x[0]===tab?'on':'')+'" data-a="tab" data-t="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>').join('');
+  renderTop();
+  if(tab==='sell')updatePreview();
+  if(tab==='set')redrawPrev();
+}
+
+/* ---------- forms ---------- */
+function rateFields(o){
+  const pay=(o&&o.pay)||{};
+  return [
+    {k:'p2',l:'2D အလျော်အဆ (အလွတ် = ပုံသေ '+S.set.pay['2D']+')',t:'number',v:pay['2D']||'',dl:['80','90']},
+    {k:'p3',l:'3D အလျော်အဆ (အလွတ် = ပုံသေ '+S.set.pay['3D']+')',t:'number',v:pay['3D']||'',dl:['550','700']},
+    {k:'p6',l:'6D အလျော်အဆ (အလွတ် = ပုံသေ '+S.set.pay['6D']+')',t:'number',v:pay['6D']||'',dl:['95']},
+    {k:'pt',l:'3D တွတ် အဆ (အလွတ် = ပုံသေ '+S.set.pay.tote+')',t:'number',v:pay.tote||'',dl:['10']}];
+}
+const readPay=o=>({'2D':+o.p2||0,'3D':+o.p3||0,'6D':+o.p6||0,tote:+o.pt||0});
+function playerForm(id,after){
+  const p=id?byId(S.players,id):{name:'',phone:'',comm:0,pay:{}};
+  formModal(id?'ထိုးသား ပြင်ရန်':'ထိုးသားအသစ်',[
+    {k:'name',l:'အမည်',v:p.name},{k:'phone',l:'ဖုန်း / Viber',v:p.phone},{k:'comm',l:'ကော်မရှင် %',t:'number',v:p.comm||0}].concat(rateFields(p)),
+    o=>{if(!o.name.trim()){toast('အမည်ထည့်ပါ');return false}
+      const rec={name:o.name.trim(),phone:o.phone.trim(),comm:+o.comm||0,pay:readPay(o)};
+      if(id)Object.assign(p,rec);else{rec.id=uid();S.players.push(rec);draft.pid=rec.id}
+      save();render()});
+}
+function dealerForm(id){
+  const d=id?byId(S.dealers,id):{name:'',phone:'',comm:0,pay:{}};
+  formModal(id?'ဒိုင် ပြင်ရန်':'ဒိုင်အသစ်',[
+    {k:'name',l:'အမည်',v:d.name},{k:'phone',l:'ဖုန်း / Viber',v:d.phone},
+    {k:'comm',l:'ဒိုင်က ကော်မရှင် ပြန်ပေးမည့် % (ကျွံဝယ်ငွေမှ)',t:'number',v:d.comm||0,dl:['0','5','10','15']}].concat(rateFields(d)),
+    o=>{if(!o.name.trim()){toast('အမည်ထည့်ပါ');return false}
+      const rec={name:o.name.trim(),phone:o.phone.trim(),comm:+o.comm||0,pay:readPay(o)};
+      if(id)Object.assign(d,rec);else{rec.id=uid();S.dealers.push(rec);ov.did=rec.id}
+      save();render()});
+}
+const SLOTS=[['2D','12:01 PM'],['2D','4:30 PM'],['3D',''],['6D','9:00 AM'],['6D','11:00 AM'],['6D','1:00 PM'],['6D','3:00 PM'],['6D','5:00 PM'],['6D','7:00 PM']];
+const gsLabel=(g,s)=>g+(s?' '+s:'');
+function fileForm(id){
+  const last=curFile(),f=id?byId(S.files,id):{date:todayStr(),game:last.game,slot:last.slot||'',label:'',limit:0,locked:false};
+  const cur=SLOTS.find(x=>x[0]===f.game&&x[1]===(f.slot||''))||SLOTS.find(x=>x[0]===f.game)||SLOTS[0];
+  formModal(id?'ဖိုင် ပြင်ရန်':'ဖိုင်အသစ်',[
+    {k:'gs',l:'ဂိမ်း / ထွက်ချိန်',t:'select',v:cur[0]+'|'+cur[1],o:SLOTS.map(x=>[x[0]+'|'+x[1],gsLabel(x[0],x[1])])},
+    {k:'date',l:'ရက်စွဲ',t:'date',v:f.date},
+    {k:'label',l:'ဖိုင်အမည် (အလွတ်ထားလျှင် အလိုအလျောက်)',v:id?f.label:'',ph:'ဥပမာ မနက်ပိုင်း'},
+    {k:'limit',l:'ကျွံကန့်သတ် (အလွတ် = ပုံသေ)',t:'number',v:f.limit||''},
+    {k:'locked',l:'ရောင်းချမှု ပိတ်မည်',t:'check',v:f.locked}],
+    o=>{if(!o.date){toast('ရက်စွဲထည့်ပါ');return false}
+      const gs=o.gs.split('|'),g=gs[0],sl=gs[1]||'';
+      if(id&&g!==f.game&&S.bets.some(b=>b.fid===id)){toast('အရောင်းရှိပြီးသော ဖိုင်၏ ဂိမ်းကို မပြောင်းနိုင်ပါ');return false}
+      const nth=S.files.filter(x=>x.id!==id&&x.date===o.date&&x.game===g&&(x.slot||'')===sl).length;
+      const lab=o.label.trim()||gsLabel(g,sl)+(nth?' ('+(nth+1)+')':'');
+      const rec={label:lab,date:o.date,game:g,slot:sl,limit:+o.limit||0,locked:o.locked};
+      if(id)Object.assign(f,rec);else{Object.assign(f,rec,{id:uid(),closed:{},result:''});S.files.push(f);S.cur.fid=f.id}
+      save();render()});
+}
+function groupForm(k){
+  formModal(k?'အုပ်စု ပြင်ရန်':'အုပ်စုအသစ်',[
+    {k:'name',l:'အုပ်စုအမည်',v:k||''},
+    {k:'nums',l:'ဂဏန်းများ (space/comma ခြား)',t:'area',v:k?S.groups[k].join(' '):'',ph:'ဥပမာ 05 16 27 38'}],
+    o=>{const nm=nb(o.name).trim();if(!nm||/^\d+$/.test(nm)||kwType(nm.toLowerCase())){toast('အမည် မသင့်တော်ပါ');return false}
+      const nums=[...new Set(nb(o.nums).split(/[\s,;]+/).filter(x=>/^\d{2,6}$/.test(x)))].sort();
+      if(k&&k!==nm)delete S.groups[k];S.groups[nm]=nums;save();render()});
+}
+function closeForm(num){
+  const f=curFile(),c=num?f.closed[num]:null;
+  formModal(num?'ဂဏန်း '+num:'ဂဏန်းများ ပိတ်ရန်',[
+    {k:'nums',l:'ဂဏန်းများ (အုပ်စုအမည်လည်း ရသည်)',t:'area',v:num||'',ph:'ဥပမာ 25 36 ပါဝါ ထိပ် 7'},
+    {k:'type',l:'အမျိုးအစား',t:'select',v:c?c.type:'hot',o:[['hot','ဟော့ဂဏန်း'],['no','မရဂဏန်း'],['open','ပြန်ဖွင့်မည်']]},
+    {k:'cap',l:'ရောင်းနိုင်သည့် ပမာဏ (0 = လုံးဝမရောင်း)',t:'number',v:c?c.cap:0}],
+    o=>{const r=expand(tokenize(o.nums),f);
+      if(r.err.length){toast(r.err[0]);return false}
+      if(!r.set.size){toast('ဂဏန်းမတွေ့ပါ');return false}
+      r.set.forEach(k=>{if(o.type==='open')delete f.closed[k];else f.closed[k]={type:o.type,cap:+o.cap||0}});
+      save();render();toast(r.set.size+' ကွက် '+(o.type==='open'?'ပြန်ဖွင့်ပြီး':'ပိတ်ပြီး'))});
+}
+function pickFile(){
+  const files=S.files.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  modal('<h3>ဖိုင်ရွေးရန်</h3><div class="list">'+files.map(f=>'<div data-a="selFile" data-id="'+f.id+'" style="cursor:pointer"><span>'+(f.id===S.cur.fid?'● ':'')+'<b>'+esc(f.label)+'</b> <small class="mut">'+f.date+' · '+f.game+(f.slot?' '+f.slot:'')+(f.locked?' · 🔒':'')+'</small></span></div>').join('')+'</div>'+
+    '<div class="row"><button class="btn pri" data-a="newFile" style="flex:1">+ ဖိုင်အသစ်</button><button class="btn" data-a="mclose">ပိတ်</button></div>');
+}
+
+/* ---------- actions ---------- */
+const A={
+  tab(d){tab=d.t;render();window.scrollTo(0,0)},
+  mclose(){closeModal()},
+  setf(d){const el=$('#ff_'+d.k);if(el)el.value=d.v},
+  saveTx(){const f=curFile();f.toteX=nb($('#tx').value).trim();save();render();toast('သိမ်းပြီး')},
+  lockCopy(){copyText(devId())},
+  lockViber(){sendViber('Device ID: '+devId())},
+  lockGo(){const r=licCheck($('#lcode').value);if(!r.ok){$('#lmsg').textContent=r.err;return}
+    try{localStorage.setItem(LK,$('#lcode').value.replace(/\s+/g,''))}catch(e){}
+    LIC=r;render();toast('အကောင့်ဖွင့်ပြီး')},
+  ins(d){const t=$('#txt');const s=t.selectionStart==null?t.value.length:t.selectionStart,e=t.selectionEnd==null?s:t.selectionEnd;
+    t.value=t.value.slice(0,s)+d.k+' '+t.value.slice(e);draft.text=t.value;t.focus();const p=s+d.k.length+1;t.setSelectionRange(p,p);updatePreview()},
+  clr(){draft.text='';render()},
+  commit(){commitSell()},
+  newPlayer(){playerForm(null)},
+  editPlayer(d){playerForm(d.id)},
+  delPlayer(d){if(S.players.length<2){toast('အနည်းဆုံး ထိုးသား ၁ ဦးလို');return}
+    if(confirm('ဤထိုးသားကို ဖျက်မလား? (အရောင်းမှတ်တမ်းများ ကျန်ရစ်မည်)')){S.players=S.players.filter(p=>p.id!==d.id);save();render()}},
+  newDealer(){dealerForm(null)},editDealer(d){dealerForm(d.id)},
+  delDealer(d){if(confirm('ဤဒိုင်ကို ဖျက်မလား?')){S.dealers=S.dealers.filter(p=>p.id!==d.id);save();render()}},
+  pickFile(){pickFile()},
+  selFile(d){S.cur.fid=d.id;save();closeModal();render()},
+  newFile(){closeModal();fileForm(null)},editFile(d){fileForm(d.id)},
+  delFile(d){const n=S.bets.filter(b=>b.fid===d.id).length;
+    if(S.files.length<2){toast('အနည်းဆုံး ဖိုင် ၁ ခုလို');return}
+    if(confirm('ဤဖိုင်နှင့် အရောင်း '+n+' ကွက်ကို ဖျက်မလား?')){S.files=S.files.filter(f=>f.id!==d.id);S.bets=S.bets.filter(b=>b.fid!==d.id);S.covers=S.covers.filter(c=>c.fid!==d.id);if(S.cur.fid===d.id)S.cur.fid=S.files[0].id;save();render()}},
+  slip(d){openSlip(curFile().id,{slip:+d.no})},
+  delSlip(d){if(confirm('Slip #'+d.no+' ကို ဖျက်မလား?')){S.bets=S.bets.filter(b=>!(b.fid===curFile().id&&b.slip===+d.no));save();render()}},
+  editSlip(d){const f=curFile(),bs=S.bets.filter(b=>b.fid===f.id&&b.slip===+d.no);if(!bs.length)return;
+    if(draft.text.trim()&&!confirm('လက်ရှိရိုက်ထားသည်ကို အစားထိုးမလား?'))return;
+    draft.pid=bs[0].pid;draft.text=bs.map(b=>b.num+(b.k==='t'?' တွတ် ':' ')+b.amt).join('\n');
+    S.bets=S.bets.filter(b=>!(b.fid===f.id&&b.slip===+d.no));save();render();toast('ပြင်ပြီး ပြန်သိမ်းပါ')},
+  slipViber(){sendViber(slipText(slipData(slipCtx.fid,slipCtx.scope)))},
+  slipCopy(){copyText(slipText(slipData(slipCtx.fid,slipCtx.scope)))},
+  slipAll(){const d=slipData(slipCtx.fid,slipCtx.scope);if(d.p)openSlip(slipCtx.fid,{pid:d.p.id})},
+  slipPng(){if(window.AndroidBridge){toast('Android app တွင် Viber ပို့ ခလုတ်ကို သုံးပါ');return}const cv=$('#cv');cv.toBlob(b=>{const file=new File([b],'slip.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else download('slip.png',b)},'image/png')},
+  cell(d){closeForm(d.n)},
+  closeNums(){closeForm(null)},
+  unclose(d){delete curFile().closed[d.n];save();render()},
+  sendOv(){const f=curFile(),l=overflowList(f);if(!l.length){toast('ကျွံဂဏန်း မရှိပါ');return}
+    const t=ovText(f,l);recordCover(f,l);save();sendViber(t);render()},
+  buyOv(){const f=curFile(),l=overflowList(f);if(!l.length)return;recordCover(f,l);save();render();toast('ဝယ်ပြီးအဖြစ် မှတ်ပြီး')},
+  copyOv(){const f=curFile(),l=overflowList(f);if(l.length)copyText(ovText(f,l))},
+  delBatch(d){if(confirm('ဤဝယ်စာရင်းကို ဖျက်မလား?')){S.covers=S.covers.filter(c=>c.bt!==d.id);save();render()}},
+  saveRes(){const f=curFile(),n=nd(f.game),v=nb($('#resv').value).trim();
+    if(v&&(!/^\d+$/.test(v)||v.length!==n)){toast('ဂဏန်း '+n+' လုံးထည့်ပါ');return}
+    f.result=v;save();render()},
+  shareWin(){const f=curFile(),W=winners(f),by={};
+    W.forEach(x=>{const k=x.p?x.p.name:'—';(by[k]=by[k]||[]).push(x)});
+    const L=[shopName(),f.date+' '+f.label+' ('+f.game+') ပေါက်ဂဏန်း '+f.result,'----------------'];
+    Object.keys(by).forEach(k=>{L.push(k);by[k].forEach(x=>L.push('  #'+x.b.slip+' '+x.b.num+' '+fmt(x.b.amt)+' ×'+fmt(x.r)+' = '+fmt(x.w)))});
+    L.push('----------------','ပေါက်ငွေစုစုပေါင်း: '+fmt(fileStat(f).payout));sendViber(L.filter(Boolean).join('\n'))},
+  repMode(d){rep.mode=d.m;render()},
+  shareRep(){const D=repData(),T=D.T;
+    sendViber([shopName(),'စာရင်းချုပ်',D.r[0]+(D.r[0]!==D.r[1]?' ~ '+D.r[1]:''),'----------------','အရောင်း: '+fmt(T.sales),'ကော်မရှင်: '+fmt(T.comm),'ပေါက်ငွေ: '+fmt(T.payout),'ကျွံဝယ်/ပြန်ရ: '+fmt(T.cc-T.cm)+' / '+fmt(T.ci),'အမြတ်/အရှုံး: '+fmt(T.profit)].filter(Boolean).join('\n'))},
+  stmt(d){sendViber(stmtText(d.id,repData()))},
+  newGroup(){groupForm(null)},editGroup(d){groupForm(d.k)},
+  delGroup(d){if(confirm('"'+d.k+'" ကို ဖျက်မလား?')){delete S.groups[d.k];save();render()}},
+  backup(){download('ledger-backup-'+todayStr()+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}))},
+  restore(){$('#rf').click()},
+  reset(){if(confirm('ဒေတာအားလုံး ဖျက်မလား? ပြန်မရနိုင်ပါ')&&confirm('သေချာပါသလား?')){localStorage.removeItem(KEY);load();save();render()}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset,b)});
+document.addEventListener('input',e=>{
+  const el=e.target,d=el.dataset||{};
+  if(d.p){let v=el.type==='checkbox'?el.checked:el.type==='number'?(+el.value||0):el.value;setPath(d.p,v);save();if(d.p.indexOf('set.slip')===0)redrawPrev()}
+  else if(d.s==='pid')draft.pid=el.value;
+  else if(d.s==='did'){ov.did=el.value;render()}
+  else if(d.s==='rdate'){if(el.value){rep.date=el.value;render()}}
+  else if(el.id==='txt'){draft.text=el.value;updatePreview()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='rf')return;const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);
+      if(!j.v||!j.files||!j.bets)throw 0;
+      if(confirm('လက်ရှိဒေတာကို Backup ဖြင့် အစားထိုးမလား?')){S=j;normalize();save();render();toast('Restore ပြီး')}}
+    catch(x){toast('ဖိုင်မမှန်ပါ')}e.target.value=''};r.readAsText(file);
+});
+load();boot();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
