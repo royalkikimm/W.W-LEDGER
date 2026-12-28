@@ -80,6 +80,7 @@ const nd=g=>g==='3D'?3:2;
 const short=a=>a>=1e6?(a/1e6).toFixed(1).replace('.0','')+'M':a>=1000?(a/1000).toFixed(1).replace('.0','')+'k':String(a);
 
 /* ---------- license (device-locked activation code) ---------- */
+const APP_VER='2026.12.28';
 const LIC_PUB=/*PUB*/'XDLw5HRvWJmtEgZwxqQOeTLHrdG0d0sbzmGPFA03M8g='/*PUB*/;
 const DK='ledger_dev',LK='ledger_lic';let LIC=null;
 const b64u={dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}};
@@ -109,10 +110,10 @@ function showLock(msg){
     '<div class="pv" style="text-align:center;font-size:24px;letter-spacing:1px;margin:10px 0"><b>'+fmtDev(devId())+'</b></div>'+
     '<div class="row"><button class="btn" data-a="lockCopy" style="flex:1">ID ကူးယူ</button><button class="btn" data-a="lockViber" style="flex:1">Viber ပို့</button></div>'+
     '<label>Activation ကုဒ်<textarea id="lcode" rows="4" placeholder="LDG1...."></textarea></label><div id="lmsg" class="er">'+esc(msg||'')+'</div>'+
-    '<div class="row"><button class="btn pri" data-a="lockGo" style="flex:1">ဖွင့်မည်</button></div></div>';
+    '<div class="row"><button class="btn pri" data-a="lockGo" style="flex:1">ဖွင့်မည်</button></div><div class="mut">ဗားရှင်း '+APP_VER+'</div></div>';
 }
 function licCard(){
-  return '<div class="card"><h4>အကောင့်</h4><div class="kv"><span>အမည်</span><b>'+esc(LIC&&LIC.name)+'</b></div><div class="kv"><span>Device ID</span><b>'+fmtDev(devId())+'</b></div><div class="kv"><span>သက်တမ်း</span><b>'+(LIC&&LIC.exp&&LIC.exp!=='0'?LIC.exp.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):'အကန့်အသတ်မရှိ')+'</b></div></div>';
+  return '<div class="card"><h4>အကောင့်</h4><div class="kv"><span>အမည်</span><b>'+esc(LIC&&LIC.name)+'</b></div><div class="kv"><span>Device ID</span><b>'+fmtDev(devId())+'</b></div><div class="kv"><span>သက်တမ်း</span><b>'+(LIC&&LIC.exp&&LIC.exp!=='0'?LIC.exp.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):'အကန့်အသတ်မရှိ')+'</b></div><div class="kv"><span>App ဗားရှင်း</span><b>'+APP_VER+'</b></div></div>';
 }
 function boot(){
   let code=null;try{code=localStorage.getItem(LK)}catch(e){}
@@ -183,8 +184,8 @@ const BUILTIN={
   'စုံမ':n=>n===2?ALL(2).filter(x=>x[0]%2===0&&x[1]%2===1):[],
   'မစုံ':n=>n===2?ALL(2).filter(x=>x[0]%2===1&&x[1]%2===0):[]
 };
-const KW={head:['ထိပ်'],tail:['နောက်'],rev:['ပတ်','ပတ်သီး','r'],perm:['အခွေ'],permD:['အခွေပူး'],ev:['စုံကပ်'],od:['မကပ်'],kap:['ကပ်'],tote:['တွတ်'],hs:['ထိပ်စီးရီး'],ts:['နောက်စီးရီး'],ms:['အလယ်စီးရီး']};
-const KWN={head:'ထိပ်',tail:'နောက်',perm:'အခွေ',permD:'အခွေပူး',ev:'စုံကပ်',od:'မကပ်',kap:'ကပ်',hs:'ထိပ်စီးရီး',ts:'နောက်စီးရီး',ms:'အလယ်စီးရီး'};
+const KW={head:['ထိပ်'],tail:['နောက်'],rev:['ပတ်','ပတ်သီး','r'],perm:['အခွေ'],permD:['အခွေပူး'],ev:['စုံကပ်'],od:['မကပ်'],kap:['ကပ်'],tote:['တွတ်'],hs:['ထိပ်စီးရီး'],ts:['နောက်စီးရီး'],ms:['အလယ်စီးရီး'],brk:['ဘရိတ်']};
+const KWN={head:'ထိပ်',tail:'နောက်',perm:'အခွေ',permD:'အခွေပူး',ev:'စုံကပ်',od:'မကပ်',kap:'ကပ်',hs:'ထိပ်စီးရီး',ts:'နောက်စီးရီး',ms:'အလယ်စီးရီး',brk:'ဘရိတ်'};
 function kwType(t){for(const k in KW)if(KW[k].indexOf(t)>=0)return k;return null}
 function groupGet(t,n){const c=S.groups[t];if(c)return c.filter(x=>x.length===n);if(BUILTIN[t])return BUILTIN[t](n);return null}
 
@@ -211,6 +212,7 @@ function expand(tokens,f){
         else DIG.forEach(d=>set.add(mode==='hs'?d+tk:tk+d));
       });
     }else if(!ds.length)err.push(KWN[mode]+' နောက်တွင် ဂဏန်းထည့်ပါ');
+    else if(mode==='brk')ALL(2).forEach(x=>{if(ds.indexOf(String((+x[0]+ +x[1])%10))>=0)set.add(x)});
     else if(mode==='head')prod(DIG,n-1).forEach(r=>ds.forEach(d=>set.add(d+r)));
     else if(mode==='tail')prod(DIG,n-1).forEach(r=>ds.forEach(d=>set.add(r+d)));
     else if(mode==='perm'){
@@ -222,7 +224,7 @@ function expand(tokens,f){
     reset();
   };
   const commitPend=()=>{pend.forEach(t=>{if(t.length===n)set.add(t);else err.push('"'+t+'" သည် ဂဏန်း '+n+' လုံးဖြစ်ရမည်')});pend=[]};
-  const MODES=['head','tail','perm','permD','ev','od','hs','ts'];
+  const MODES=['head','tail','perm','permD','ev','od','hs','ts','brk'];
   for(let i=0;i<tokens.length;i++){
     const t=tokens[i],k=kwType(t.toLowerCase()),g=groupGet(t,n);
     if(k||g){
@@ -240,8 +242,10 @@ function expand(tokens,f){
         else err.push(t+' ရှေ့တွင် ဂဏန်းထည့်ပါ');
         continue;
       }
+      if(k==='brk'&&n!==2){err.push('ဘရိတ် သည် 2D/6D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
       if(MODES.indexOf(k)>=0&&pend.length&&!nxtNum){
         if((k==='ev'||k==='od')&&n!==2){err.push(t+' သည် 2D/6D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
+        if(k==='brk'){const lp=pend.pop();commitPend();mode=k;toks=[lp];dig=lp;flush();continue}
         mode=k;toks=pend.slice();dig=pend.join('');pend=[];flush();continue;
       }
       commitPend();
@@ -261,6 +265,7 @@ function expand(tokens,f){
 function tokenize(s){
   s=nb(s).replace(/[\u200b\u200c\u200d]/g,'');
   s=s.replace(/(\d+)\s*[rR](?![a-zA-Z])/g,'$1 ပတ် ');
+  s=s.replace(/([\u1000-\u109F])[rR](?![a-zA-Z])/g,'$1 ပတ် ');
   s=s.replace(/([\u1000-\u109F]+)(\d)/g,'$1 $2').replace(/(\d)([\u1000-\u109F])/g,'$1 $2');
   s=s.replace(/[=:\/\-,.;×xX*+>]+/g,' ');
   return s.trim().split(/\s+/).filter(Boolean);
@@ -442,7 +447,7 @@ function vSell(){
   const f=curFile();if(!draft.pid||!byId(S.players,draft.pid))draft.pid=S.players[0].id;
   const n=nd(f.game),cg=Object.keys(S.groups).filter(k=>!BUILTIN[k]);
   const base=n===2?['ပါဝါ','နက္ခတ်','ညီကို','ကိုညီ','အပူး','စုံစုံ','မမ','စုံမ','မစုံ']:['ထွိုင်','အပူး','ရာပြည့်'];
-  const chips=base.concat(cg,n===2?['ထိပ်','နောက်','အခွေ','အခွေပူး','ပတ်','ကပ်','စုံကပ်','မကပ်']:['ထိပ်','နောက်','အခွေ','ပတ်','အလယ်စီးရီး','ထိပ်စီးရီး','နောက်စီးရီး','တွတ်']);
+  const chips=base.concat(cg,n===2?['ထိပ်','နောက်','အခွေ','အခွေပူး','ပတ်','ကပ်','စုံကပ်','မကပ်','ဘရိတ်']:['ထိပ်','နောက်','အခွေ','ပတ်','အလယ်စီးရီး','ထိပ်စီးရီး','နောက်စီးရီး','တွတ်']);
   const slips=slipsOf(f.id);
   return '<div class="card"><div class="row"><label style="flex:1;margin:0">ထိုးသား<select data-s="pid">'+
     S.players.map(p=>'<option value="'+p.id+'" '+(p.id===draft.pid?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><button class="btn sm" data-a="newPlayer">+ အသစ်</button></div>'+
@@ -452,7 +457,7 @@ function vSell(){
     '<details class="mut"><summary>ရိုက်နည်း ဥပမာများ</summary>'+
     '12 500 · 25R500 · ပါဝါ 1000 · ထိပ် 3 200 · နောက် 7 200<br>'+
     '123 အခွေ 100 · အခွေပူး 12 100 · စုံကပ် 3 100 · မကပ် 3 100<br>'+
-    '2D/6D: 1234ကပ် 567R 100<br>'+
+    '2D/6D: 1234ကပ် 567R 100 · 1ဘရိတ် 100 (နှစ်လုံးပေါင်းလဒ် ကိုက်သည်)<br>'+
     '3D: 1 အလယ်စီးရီး 1 100 · ထိပ်စီးရီး 12 100 · 12 နောက်စီးရီး 100 · ထွိုင် 100 · ရာပြည့် 100 · 123 တွတ် 100<br>'+
     'တစ်ကြောင်းထဲ အများကြီး: 12-500 34-300</details>'+
     '<div id="pv"></div><div class="row"><button class="btn" data-a="clr">ရှင်း</button><button class="btn pri" data-a="commit" style="flex:1">သိမ်းမည်</button></div></div>'+
