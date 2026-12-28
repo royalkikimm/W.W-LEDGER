@@ -80,7 +80,7 @@ const nd=g=>g==='3D'?3:2;
 const short=a=>a>=1e6?(a/1e6).toFixed(1).replace('.0','')+'M':a>=1000?(a/1000).toFixed(1).replace('.0','')+'k':String(a);
 
 /* ---------- license (device-locked activation code) ---------- */
-const APP_VER='2026.12.28';
+const APP_VER='2026.12.28b';
 const LIC_PUB=/*PUB*/'XDLw5HRvWJmtEgZwxqQOeTLHrdG0d0sbzmGPFA03M8g='/*PUB*/;
 const DK='ledger_dev',LK='ledger_lic';let LIC=null;
 const b64u={dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}};
@@ -184,8 +184,8 @@ const BUILTIN={
   'စုံမ':n=>n===2?ALL(2).filter(x=>x[0]%2===0&&x[1]%2===1):[],
   'မစုံ':n=>n===2?ALL(2).filter(x=>x[0]%2===1&&x[1]%2===0):[]
 };
-const KW={head:['ထိပ်'],tail:['နောက်'],rev:['ပတ်','ပတ်သီး','r'],perm:['အခွေ'],permD:['အခွေပူး'],ev:['စုံကပ်'],od:['မကပ်'],kap:['ကပ်'],tote:['တွတ်'],hs:['ထိပ်စီးရီး'],ts:['နောက်စီးရီး'],ms:['အလယ်စီးရီး'],brk:['ဘရိတ်']};
-const KWN={head:'ထိပ်',tail:'နောက်',perm:'အခွေ',permD:'အခွေပူး',ev:'စုံကပ်',od:'မကပ်',kap:'ကပ်',hs:'ထိပ်စီးရီး',ts:'နောက်စီးရီး',ms:'အလယ်စီးရီး',brk:'ဘရိတ်'};
+const KW={head:['ထိပ်'],tail:['နောက်'],rev:['r','အာ'],pat:['ပတ်','ပတ်သီး'],perm:['အခွေ'],permD:['အခွေပူး'],ev:['စုံကပ်'],od:['မကပ်'],kap:['ကပ်'],tote:['တွတ်'],hs:['ထိပ်စီးရီး'],ts:['နောက်စီးရီး'],ms:['အလယ်စီးရီး'],brk:['ဘရိတ်']};
+const KWN={head:'ထိပ်',tail:'နောက်',perm:'အခွေ',permD:'အခွေပူး',ev:'စုံကပ်',od:'မကပ်',kap:'ကပ်',hs:'ထိပ်စီးရီး',ts:'နောက်စီးရီး',ms:'အလယ်စီးရီး',brk:'ဘရိတ်',pat:'ပတ်'};
 function kwType(t){for(const k in KW)if(KW[k].indexOf(t)>=0)return k;return null}
 function groupGet(t,n){const c=S.groups[t];if(c)return c.filter(x=>x.length===n);if(BUILTIN[t])return BUILTIN[t](n);return null}
 
@@ -212,6 +212,7 @@ function expand(tokens,f){
         else DIG.forEach(d=>set.add(mode==='hs'?d+tk:tk+d));
       });
     }else if(!ds.length)err.push(KWN[mode]+' နောက်တွင် ဂဏန်းထည့်ပါ');
+    else if(mode==='pat')ALL(2).forEach(x=>{if(ds.indexOf(x[0])>=0||ds.indexOf(x[1])>=0)set.add(x)});
     else if(mode==='brk')ALL(2).forEach(x=>{if(ds.indexOf(String((+x[0]+ +x[1])%10))>=0)set.add(x)});
     else if(mode==='head')prod(DIG,n-1).forEach(r=>ds.forEach(d=>set.add(d+r)));
     else if(mode==='tail')prod(DIG,n-1).forEach(r=>ds.forEach(d=>set.add(r+d)));
@@ -224,7 +225,7 @@ function expand(tokens,f){
     reset();
   };
   const commitPend=()=>{pend.forEach(t=>{if(t.length===n)set.add(t);else err.push('"'+t+'" သည် ဂဏန်း '+n+' လုံးဖြစ်ရမည်')});pend=[]};
-  const MODES=['head','tail','perm','permD','ev','od','hs','ts','brk'];
+  const MODES=['head','tail','perm','permD','ev','od','hs','ts','brk','pat'];
   for(let i=0;i<tokens.length;i++){
     const t=tokens[i],k=kwType(t.toLowerCase()),g=groupGet(t,n);
     if(k||g){
@@ -242,10 +243,10 @@ function expand(tokens,f){
         else err.push(t+' ရှေ့တွင် ဂဏန်းထည့်ပါ');
         continue;
       }
-      if(k==='brk'&&n!==2){err.push('ဘရိတ် သည် 2D/6D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
+      if((k==='brk'||k==='pat')&&n!==2){err.push(t+' သည် 2D/6D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
       if(MODES.indexOf(k)>=0&&pend.length&&!nxtNum){
         if((k==='ev'||k==='od')&&n!==2){err.push(t+' သည် 2D/6D တွင်သာ သုံးနိုင်သည်');pend=[];continue}
-        if(k==='brk'){const lp=pend.pop();commitPend();mode=k;toks=[lp];dig=lp;flush();continue}
+        if(k==='brk'||k==='pat'){const lp=pend.pop();commitPend();mode=k;toks=[lp];dig=lp;flush();continue}
         mode=k;toks=pend.slice();dig=pend.join('');pend=[];flush();continue;
       }
       commitPend();
@@ -264,15 +265,15 @@ function expand(tokens,f){
 }
 function tokenize(s){
   s=nb(s).replace(/[\u200b\u200c\u200d]/g,'');
-  s=s.replace(/(\d+)\s*[rR](?![a-zA-Z])/g,'$1 ပတ် ');
-  s=s.replace(/([\u1000-\u109F])[rR](?![a-zA-Z])/g,'$1 ပတ် ');
+  s=s.replace(/(\d+)\s*[rR](?![a-zA-Z])/g,'$1 R ');
+  s=s.replace(/([\u1000-\u109F])[rR](?![a-zA-Z])/g,'$1 R ');
   s=s.replace(/([\u1000-\u109F]+)(\d)/g,'$1 $2').replace(/(\d)([\u1000-\u109F])/g,'$1 $2');
   s=s.replace(/[=:\/\-,.;×xX*+>]+/g,' ');
   return s.trim().split(/\s+/).filter(Boolean);
 }
 function rAmt(line,f){
   const n=nd(f.game);
-  const L=nb(line).replace(/ပတ်သီး|ပတ်/g,' R ');
+  const L=nb(line).replace(/အာ/g,' R ');
   const re=/(\d+)\s*[=:\/\-]\s*(\d+)\s*[rR]\s*(\d+)/g;
   const ms=[...L.matchAll(re)];
   let list=null;
@@ -447,15 +448,15 @@ function vSell(){
   const f=curFile();if(!draft.pid||!byId(S.players,draft.pid))draft.pid=S.players[0].id;
   const n=nd(f.game),cg=Object.keys(S.groups).filter(k=>!BUILTIN[k]);
   const base=n===2?['ပါဝါ','နက္ခတ်','ညီကို','ကိုညီ','အပူး','စုံစုံ','မမ','စုံမ','မစုံ']:['ထွိုင်','အပူး','ရာပြည့်'];
-  const chips=base.concat(cg,n===2?['ထိပ်','နောက်','အခွေ','အခွေပူး','ပတ်','ကပ်','စုံကပ်','မကပ်','ဘရိတ်']:['ထိပ်','နောက်','အခွေ','ပတ်','အလယ်စီးရီး','ထိပ်စီးရီး','နောက်စီးရီး','တွတ်']);
+  const chips=[['R/အာ','R']].concat(base,cg,n===2?['ထိပ်','နောက်','အခွေ','အခွေပူး','ပတ်','ကပ်','စုံကပ်','မကပ်','ဘရိတ်']:['ထိပ်','နောက်','အခွေ','အလယ်စီးရီး','ထိပ်စီးရီး','နောက်စီးရီး','တွတ်']);
   const slips=slipsOf(f.id);
   return '<div class="card"><div class="row"><label style="flex:1;margin:0">ထိုးသား<select data-s="pid">'+
     S.players.map(p=>'<option value="'+p.id+'" '+(p.id===draft.pid?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><button class="btn sm" data-a="newPlayer">+ အသစ်</button></div>'+
     (f.locked?'<div class="warn">ဤဖိုင်ကို ရောင်းချမှု ပိတ်ထားသည်</div>':'')+
-    '<div class="chips">'+chips.map(c=>'<button class="chip" data-a="ins" data-k="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'+
-    '<textarea id="txt" rows="6" placeholder="12 500&#10;34=300&#10;25R500 (ပတ်သီး)&#10;ပါဝါ 1000&#10;ထိပ် 3 200&#10;123 အခွေ 100">'+esc(draft.text)+'</textarea>'+
+    '<div class="chips">'+chips.map(c=>{const lb=Array.isArray(c)?c[0]:c,vl=Array.isArray(c)?c[1]:c;return '<button class="chip" data-a="ins" data-k="'+esc(vl)+'">'+esc(lb)+'</button>'}).join('')+'</div>'+
+    '<textarea id="txt" rows="6" placeholder="12 500&#10;34=300&#10;25R500 (R/အာ = ပြန်ပတ်)&#10;1ပတ် 100&#10;ပါဝါ 1000&#10;ထိပ် 3 200&#10;123 အခွေ 100">'+esc(draft.text)+'</textarea>'+
     '<details class="mut"><summary>ရိုက်နည်း ဥပမာများ</summary>'+
-    '12 500 · 25R500 · ပါဝါ 1000 · ထိပ် 3 200 · နောက် 7 200<br>'+
+    '12 500 · 25R500 (R/အာ = ပြန်ပတ်) · 1ပတ် 100 (1 ပါသမျှ ၁၉ ကွက်) · ပါဝါ 1000 · ထိပ် 3 200 · နောက် 7 200<br>'+
     '123 အခွေ 100 · အခွေပူး 12 100 · စုံကပ် 3 100 · မကပ် 3 100<br>'+
     '2D/6D: 1234ကပ် 567R 100 · 1ဘရိတ် 100 (နှစ်လုံးပေါင်းလဒ် ကိုက်သည်)<br>'+
     '3D: 1 အလယ်စီးရီး 1 100 · ထိပ်စီးရီး 12 100 · 12 နောက်စီးရီး 100 · ထွိုင် 100 · ရာပြည့် 100 · 123 တွတ် 100<br>'+
